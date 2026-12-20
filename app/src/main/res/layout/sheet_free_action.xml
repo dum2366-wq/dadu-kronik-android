@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/surface_slate"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:text="@string/title_free_action"
+        android:textColor="@color/gold_bright"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvFreeQuotaInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Sisa kuota: 5/5 • Mode: Lokal Offline"
+        android:textColor="@color/text_muted_sand"
+        android:textSize="12sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        app:boxBackgroundColor="@color/surface_input"
+        app:boxBackgroundMode="outline"
+        app:boxStrokeColor="@color/gold_antique"
+        app:hintTextColor="@color/text_muted_sand">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etFreeAction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_free_action"
+            android:maxLength="160"
+            android:maxLines="3"
+            android:textColor="@color/text_parchment"
+            android:textColorHint="@color/text_muted_sand" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Saran cepat:"
+        android:textColor="@color/text_muted_sand"
+        android:textSize="11sp" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgSuggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        app:chipSpacingHorizontal="6dp"
+        app:chipSpacingVertical="4dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSubmitFreeAction"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:text="Jalankan &amp; Lempar D20"
+        android:textAllCaps="false"
+        android:textColor="@color/bg_obsidian"
+        android:textStyle="bold"
+        app:backgroundTint="@color/accent_amber"
+        app:cornerRadius="10dp" />
+
+</LinearLayout>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dadu Kronik</string>
+    <string name="app_tagline">Kronik abu, takdir di ujung d20.</string>
+    <string name="btn_start_run">Mulai Ekspedisi</string>
+    <string name="btn_continue_run">Lanjutkan Ekspedisi</string>
+    <string name="btn_settings">Pengaturan AI</string>
+    <string name="btn_free_action">Aksi Bebas</string>
+    <string name="btn_reroll">Lempar Ulang (1 Fokus)</string>
+    <string name="btn_next_node">Lanjut ke Persimpangan</string>
+    <string name="btn_home">Kembali ke Beranda</string>
+    <string name="btn_play_again">Ekspedisi Baru</string>
+    <string name="title_choose_class">Pilih Peran Pengembara</string>
+    <string name="title_node_map">Peta Cabang Ekspedisi</string>
+    <string name="title_inventory">Tas &amp; Perbekalan (Maks 3)</string>
+    <string name="title_settings">Pengaturan AI &amp; Audio</string>
+    <string name="title_free_action">Aksi Bebas</string>
+    <string name="hint_free_action">Contoh: lempar pasir ke matanya…</string>
+    <string name="label_offline_badge">Lokal Offline</string>
+    <string name="label_byok_badge">BYOK Gemini</string>
+    <string name="label_proxy_badge">Custom Proxy</string>
+</resources>

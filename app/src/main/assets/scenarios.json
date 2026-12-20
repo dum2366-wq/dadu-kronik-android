@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "title": "Ekspedisi Hutan Abu",
+  "nodes": [
+    {
+      "id": "node_1_gerbang",
+      "stepIndex": 1,
+      "title": "Gerbang Hutan Abu",
+      "type": "EVENT",
+      "artworkRes": "node_gerbang_hutan",
+      "introText": "Gerbang batu retak menjulang di bawah langit kelabu. Dua jalur terbentang: semak rimba yang ramai jejak sepatu bot, atau jalan batu kuno menuju jembatan runtuh di tepi jurang.",
+      "actions": [
+        {
+          "id": "jalur_rimba",
+          "label": "Menyusup lewat semak rimba (Jalur Bandit)",
+          "stat": "KLC",
+          "dc": 10,
+          "onSuccess": {
+            "nextNodeId": "node_2a_bandit",
+            "focusDelta": 0,
+            "goldDelta": 3,
+            "narrativeText": "Langkahmu sunyi di atas daun abu. Kamu memungut 3 Emas tercecer sebelum bayangan bersenjata muncul di balik pohon."
+          },
+          "onFail": {
+            "nextNodeId": "node_2a_bandit",
+            "damagePlayer": 2,
+            "narrativeText": "Ranting kering patah di bawah kakimu. Panah peringatan menyerempet bahu (-2 HP) saat penyergap rimba mengepungmu."
+          }
+        },
+        {
+          "id": "jalur_jembatan",
+          "label": "Telusuri jalan batu kuno (Jembatan Reruntuhan)",
+          "stat": "CRD",
+          "dc": 10,
+          "onSuccess": {
+            "nextNodeId": "node_2b_jembatan",
+            "dcReductionNext": 1,
+            "narrativeText": "Matamu menangkap simbol peringatan di tepi lengkungan. Catatan itu memberi celah untuk membaca jebakan di jembatan (-1 DC berikut)."
+          },
+          "onFail": {
+            "nextNodeId": "node_2b_jembatan",
+            "damagePlayer": 1,
+            "narrativeText": "Debu abu mengaburkan peta batu yang retak. Kerikil jatuh menggores pelipis (-1 HP), namun jalan menuju jembatan tetap terbuka."
+          }
+        },
+        {
+          "id": "jalur_tegas",
+          "label": "Teriak menantang & melangkah lantang ke rimba",
+          "stat": "WBW",
+          "dc": 12,
+          "onSuccess": {
+            "nextNodeId": "node_2a_bandit",
+            "addPlayerStatus": "BENTENG",
+            "statusTurns": 2,
+            "narrativeText": "Gema suaramu membelah kabut. Keyakinanmu mengeras seperti besi (status Benteng) saat Bandit Rimba menampakkan diri."
+          },
+          "onFail": {
+            "nextNodeId": "node_2a_bandit",
+            "addPlayerStatus": "LEMAH",
+            "statusTurns": 1,
+            "narrativeText": "Gema suaramu hanya dijawab tawa sinis dari gelapnya pohon. Rasa gentar menyelinap (status Lemah)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_2a_bandit",
+      "stepIndex": 2,
+      "title": "Bandit Rimba",
+      "type": "COMBAT",
+      "artworkRes": "node_bandit_rimba",
+      "introText": "Pria berjubah lusuh melangkah keluar dari kabut sambil memutar belati bergerigi. \"Tinggalkan kantong emasmu, atau jadi pupuk abu di sini!\"",
+      "enemyName": "Bandit Rimba",
+      "enemyMaxHp": 12,
+      "enemyBaseDamage": 3,
+      "nextNodeId": "node_3_kemah",
+      "enemyIntents": [
+        { "title": "Tusukan Cepat", "damage": 3, "isHeavy": false },
+        { "title": "Lemparan Debu & Tebasan", "damage": 4, "isHeavy": true, "statusToApply": "BUTA" },
+        { "title": "Sabetan Licik", "damage": 3, "isHeavy": false }
+      ],
+      "actions": [
+        {
+          "id": "serang_berat",
+          "label": "Hantam frontal untuk mematahkan posisinya",
+          "stat": "TNG",
+          "dc": 12,
+          "onSuccess": {
+            "damageEnemy": 5,
+            "narrativeText": "Seranganmu menghantam kuat dan membuat bandit terhuyung mundur!"
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "narrativeText": "Tebasanmu meleset tipis. Belati bandit membalas menggores rusukmu."
+          }
+        },
+        {
+          "id": "tipu_gerak",
+          "label": "Sabet cepat sambil berguling ke samping",
+          "stat": "KLC",
+          "dc": 11,
+          "onSuccess": {
+            "damageEnemy": 4,
+            "addEnemyStatus": "LEMAH",
+            "statusTurns": 2,
+            "narrativeText": "Gerakanmu licin bak asap. Luka sayat di lengan membuat serangan bandit goyah (Lemah)."
+          },
+          "onFail": {
+            "damagePlayer": 2,
+            "narrativeText": "Kakimu tersandung akar. Bandit memanfaatkan celah untuk menyabet."
+          }
+        },
+        {
+          "id": "gertak_bandit",
+          "label": "Gertak dengan tatapan dingin & janji balas dendam",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": {
+            "damageEnemy": 3,
+            "addEnemyStatus": "BUTA",
+            "statusTurns": 2,
+            "goldDelta": 3,
+            "narrativeText": "Gertakanmu mengguncang nyalinya! Ia tergesa mundur hingga kehilangan fokus (Buta) dan menjatuhkan 3 Emas."
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "narrativeText": "Bandit mendengus sinis dan menerjang tanpa ampun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_2b_jembatan",
+      "stepIndex": 2,
+      "title": "Jembatan Reruntuhan",
+      "type": "EVENT",
+      "artworkRes": "node_jembatan_reruntuhan",
+      "introText": "Lantai batu jembatan retak di atas jurang berkabut. Rune emas samar berpendar di celah ubin—tanda jebakan kuno masih aktif menjaga sisi seberang.",
+      "nextNodeId": "node_3_kemah",
+      "actions": [
+        {
+          "id": "urai_rune",
+          "label": "Urai mekanisme rune jebakan dengan teliti",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": {
+            "goldDelta": 8,
+            "grantItemId": "ramuan_penyembuh",
+            "nextNodeId": "node_3_kemah",
+            "narrativeText": "Kamu menekan batu penyeimbang dengan tepat. Rune padam dan sebuah ceruk terbuka berisi 8 Emas serta Ramuan Penyembuh!"
+          },
+          "onFail": {
+            "damagePlayer": 4,
+            "nextNodeId": "node_3_kemah",
+            "narrativeText": "Klik tajam memicu semburan bara kuno (-4 HP). Untung kamu sempat melompat ke ujung jembatan."
+          }
+        },
+        {
+          "id": "lompat_cepat",
+          "label": "Lari kencang melompati ubin yang menyala",
+          "stat": "KLC",
+          "dc": 12,
+          "onSuccess": {
+            "focusDelta": 1,
+            "goldDelta": 4,
+            "nextNodeId": "node_3_kemah",
+            "narrativeText": "Tiga lompatan mulus mengantarmu ke seberang! Adrenalin memulihkan +1 Fokus dan kamu menemukan 4 Emas."
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "addPlayerStatus": "LEMAH",
+            "statusTurns": 2,
+            "nextNodeId": "node_3_kemah",
+            "narrativeText": "Satu ubin ambles di bawah tumitmu (-3 HP) dan benturan membuat lututmu nyeri (Lemah)."
+          }
+        },
+        {
+          "id": "geser_pilar",
+          "label": "Dorong pecahan pilar untuk memicu jebakan dari jauh",
+          "stat": "TNG",
+          "dc": 11,
+          "onSuccess": {
+            "goldDelta": 5,
+            "nextNodeId": "node_3_kemah",
+            "narrativeText": "Bongkahan batu jatuh pas di pelat jebakan. Ledakan bara terbuang sia-sia, dan jalan ke kemah terbuka (+5 Emas)."
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "nextNodeId": "node_3_kemah",
+            "narrativeText": "Pilar hancur lebih cepat dan percikan bara menyambar lenganmu (-3 HP)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_3_kemah",
+      "stepIndex": 3,
+      "title": "Kemah Pengembara",
+      "type": "CAMP",
+      "artworkRes": "node_kemah_pengembara",
+      "introText": "Api unggun hangat menari di balik tenda kanvas usang. Seorang pedagang berkerudung menyodorkan botol obat dan peta dua jalur menuju jantung reruntuhan.",
+      "actions": [
+        {
+          "id": "istirahat_makam",
+          "label": "Istirahat (+6 HP) → Menuju Makam Batu",
+          "onSuccess": {
+            "healPlayer": 6,
+            "focusDelta": 1,
+            "nextNodeId": "node_4a_makam",
+            "narrativeText": "Hangat api memulihkan tenagamu (+6 HP, +1 Fokus). Esok pagi kamu melangkah menuju Makam Batu yang dijaga patung hidup."
+          }
+        },
+        {
+          "id": "istirahat_sumur",
+          "label": "Istirahat (+5 HP) → Menuju Sumur Sunyi",
+          "onSuccess": {
+            "healPlayer": 5,
+            "focusDelta": 1,
+            "nextNodeId": "node_4b_sumur",
+            "narrativeText": "Tidur singkat menenangkan pikiran (+5 HP, +1 Fokus). Fajar membawamu ke pelataran Sumur Sunyi yang diselimuti kabut tipis."
+          }
+        },
+        {
+          "id": "beli_perbekalan",
+          "label": "Tawar-menawar & Beli Ramuan (8 Emas)",
+          "stat": "WBW",
+          "dc": 10,
+          "goldCost": 8,
+          "onSuccess": {
+            "grantItemId": "ramuan_penyembuh",
+            "goldDelta": 2,
+            "healPlayer": 3,
+            "nextNodeId": "node_4b_sumur",
+            "narrativeText": "Pedagang terkesan oleh sopan santunmu! Kamu mendapat Ramuan Penyembuh, diskon +2 Emas, dan semangkuk kaldu hangat (+3 HP)."
+          },
+          "onFail": {
+            "grantItemId": "ramuan_penyembuh",
+            "healPlayer": 2,
+            "nextNodeId": "node_4a_makam",
+            "narrativeText": "Harga tak turun, namun Ramuan Penyembuh tetap masuk tasmu (+2 HP) sebelum menuju Makam Batu."
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_4a_makam",
+      "stepIndex": 4,
+      "title": "Penjaga Makam Batu",
+      "type": "COMBAT",
+      "artworkRes": "node_penjaga_makam",
+      "introText": "Prajurit batu raksasa berderak bangun di depan pintu makam. Celah matanya menyala emas redup saat halberd beratnya menghantam lantai.",
+      "enemyName": "Penjaga Makam",
+      "enemyMaxHp": 15,
+      "enemyBaseDamage": 4,
+      "nextNodeId": "node_5_altar",
+      "enemyIntents": [
+        { "title": "Ayunan Halberd", "damage": 4, "isHeavy": false },
+        { "title": "Hentakan Basalt Berat", "damage": 5, "isHeavy": true, "statusToApply": "LUMPUH" },
+        { "title": "Perisai Batu", "damage": 3, "isHeavy": false }
+      ],
+      "actions": [
+        {
+          "id": "pecah_retakan",
+          "label": "Bidik celah retak berlapis emas di dadanya",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": {
+            "damageEnemy": 6,
+            "addEnemyStatus": "LEMAH",
+            "statusTurns": 2,
+            "narrativeText": "Hantaman presisi tepat di sambungan batu! Armornya retak dan ayunannya melambat (Lemah)."
+          },
+          "onFail": {
+            "damagePlayer": 4,
+            "narrativeText": "Senjatamu memantul dari granit keras. Halberd Penjaga menghantam balik."
+          }
+        },
+        {
+          "id": "adu_kekuatan",
+          "label": "Tahan & balas dengan serangan tenaga penuh",
+          "stat": "TNG",
+          "dc": 13,
+          "onSuccess": {
+            "damageEnemy": 5,
+            "addPlayerStatus": "BENTENG",
+            "statusTurns": 2,
+            "narrativeText": "Batu beradu baja! Kamu memukul mundur penjaga dan menjaga kuda-kuda kokoh (Benteng)."
+          },
+          "onFail": {
+            "damagePlayer": 4,
+            "narrativeText": "Bobot raksasa itu menembus pertahananmu."
+          }
+        },
+        {
+          "id": "gelinding_kolong",
+          "label": "Menghindar ke sisi buta & tusuk sendi lutut",
+          "stat": "KLC",
+          "dc": 12,
+          "onSuccess": {
+            "damageEnemy": 4,
+            "addEnemyStatus": "BUTA",
+            "statusTurns": 1,
+            "narrativeText": "Debu makam mengepul menutup celah matanya (Buta) saat tebasanmu menggores sendi batu."
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "narrativeText": "Ujung halberd menyapu kakimu saat berguling."
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_4b_sumur",
+      "stepIndex": 4,
+      "title": "Roh Penunggu Sumur",
+      "type": "EVENT",
+      "artworkRes": "node_roh_sumur",
+      "introText": "Kabut bercahaya menjulang dari bibir sumur berlumut. Suara lembut bergema di kepalamu: \"Hanya yang jujur atau cerdik yang boleh meminjam pusaka abu.\"",
+      "nextNodeId": "node_5_altar",
+      "actions": [
+        {
+          "id": "negosiasi_roh",
+          "label": "Berdialog dengan hormat & tawarkan penghormatan",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": {
+            "grantItemId": "jimat_besi",
+            "healPlayer": 4,
+            "nextNodeId": "node_5_altar",
+            "narrativeText": "Roh tersenyum samar. Cahaya hijau lembut menyelimutimu (+4 HP) dan Jimat Besi kuno jatuh ke telapak tanganmu."
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "addPlayerStatus": "LEMAH",
+            "statusTurns": 2,
+            "nextNodeId": "node_5_altar",
+            "narrativeText": "Hawa dingin menusuk tulang (-3 HP). Kutukan ringan membebani langkahmu (Lemah)."
+          }
+        },
+        {
+          "id": "pecahkan_teka",
+          "label": "Jawab teka-teki rune di bibir sumur",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": {
+            "grantItemId": "bom_bara",
+            "goldDelta": 10,
+            "nextNodeId": "node_5_altar",
+            "narrativeText": "Jawabanmu menggema pas dengan mantra sumur! Kamu dihadiahi Bom Bara dan 10 Emas peninggalan."
+          },
+          "onFail": {
+            "damagePlayer": 3,
+            "nextNodeId": "node_5_altar",
+            "narrativeText": "Air sumur mendidih menyemburkan uap panas (-3 HP) sebelum roh kembali tenang."
+          }
+        },
+        {
+          "id": "ambil_paksa",
+          "label": "Raih pusaka dari permukaan air secepat kilat",
+          "stat": "KLC",
+          "dc": 15,
+          "onSuccess": {
+            "grantItemId": "belati_tajam",
+            "focusDelta": 1,
+            "nextNodeId": "node_5_altar",
+            "narrativeText": "Tanganmu lebih cepat dari cengkeraman kabut! Belati Tajam berhasil direbut (+1 Fokus)."
+          },
+          "onFail": {
+            "damagePlayer": 5,
+            "addPlayerStatus": "TERBAKAR",
+            "statusTurns": 2,
+            "nextNodeId": "node_5_altar",
+            "narrativeText": "Kabut api dingin menyambar lenganmu (-5 HP, status Terbakar)!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_5_altar",
+      "stepIndex": 5,
+      "title": "Altar Bara",
+      "type": "ALTAR",
+      "artworkRes": "node_altar_bara",
+      "introText": "Di tengah kuil tak beratap, altar batu hitam berdenyut bara merah. Suara gemuruh berat dari gerbang benteng menandakan Raksasa Abu menanti di balik pintu.",
+      "nextNodeId": "node_6_bos",
+      "actions": [
+        {
+          "id": "korban_darah",
+          "label": "Persembahkan darah (-3 HP) demi +2 Damage permanen",
+          "hpCost": 3,
+          "onSuccess": {
+            "damageBuffBonus": 2,
+            "focusDelta": 1,
+            "addPlayerStatus": "BENTENG",
+            "statusTurns": 2,
+            "nextNodeId": "node_6_bos",
+            "narrativeText": "Bara merah meresap ke senjatamu! Kekuatan serang meningkat (+2 Damage permanen) dan nyalimu menguat (Benteng)."
+          }
+        },
+        {
+          "id": "korban_emas",
+          "label": "Lemparkan 8 Emas ke bara untuk berkah penyembuh",
+          "goldCost": 8,
+          "onSuccess": {
+            "healPlayer": 7,
+            "focusDelta": 2,
+            "grantItemId": "bom_bara",
+            "nextNodeId": "node_6_bos",
+            "narrativeText": "Koin meleleh menjadi cahaya hangat (+7 HP, +2 Fokus) dan sebutir Bom Bara tercipta di samping altar."
+          }
+        },
+        {
+          "id": "selaraskan_bara",
+          "label": "Selaraskan energi altar tanpa pengorbanan",
+          "stat": "CRD",
+          "dc": 14,
+          "onSuccess": {
+            "damageBuffBonus": 1,
+            "healPlayer": 4,
+            "focusDelta": 1,
+            "nextNodeId": "node_6_bos",
+            "narrativeText": "Dengan kendali tenang, bara menyatu tanpa luka (+4 HP, +1 Fokus, +1 Damage permanen)."
+          },
+          "onFail": {
+            "healPlayer": 2,
+            "nextNodeId": "node_6_bos",
+            "narrativeText": "Energi liar sempat memercik, namun sisa kehangatan tetap memulihkan sedikit tenaga (+2 HP)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "node_6_bos",
+      "stepIndex": 6,
+      "title": "Raksasa Abu — Penjaga Gerbang",
+      "type": "BOSS",
+      "artworkRes": "node_raksasa_abu",
+      "introText": "Gerbang benteng bergetar. Raksasa setinggi tiga menara bangkit dengan retakan lava di tubuh batu abu. \"Hanya yang sanggup menanggung abu yang boleh melihat fajar!\"",
+      "enemyName": "Raksasa Abu",
+      "enemyMaxHp": 24,
+      "enemyBaseDamage": 4,
+      "enemyIntents": [
+        { "title": "Sapuan Gada Hangus", "damage": 4, "isHeavy": false },
+        { "title": "Hantaman Tanah Lava", "damage": 6, "isHeavy": true, "statusToApply": "TERBAKAR" },
+        { "title": "Auman Badai Abu", "damage": 5, "isHeavy": true, "statusToApply": "BUTA" },
+        { "title": "Tinju Bara Murka", "damage": 6, "isHeavy": true }
+      ],
+      "actions": [
+        {
+          "id": "hantam_jantung_bara",
+          "label": "Serang retakan lava di dadanya dengan tenaga penuh",
+          "stat": "TNG",
+          "dc": 14,
+          "onSuccess": {
+            "damageEnemy": 6,
+            "narrativeText": "Retakan dadanya meledak memancarkan percikan emas! Raksasa Abu mengaum kesakitan."
+          },
+          "onFail": {
+            "damagePlayer": 4,
+            "narrativeText": "Hawa panas menampar wajahmu saat gada besarnya menyapu balik."
+          }
+        },
+        {
+          "id": "elak_sabetan",
+          "label": "Hindari hantaman & tebas urat pergelangannya",
+          "stat": "KLC",
+          "dc": 13,
+          "onSuccess": {
+            "damageEnemy": 5,
+            "addPlayerStatus": "BENTENG",
+            "statusTurns": 1,
+            "narrativeText": "Langkahmu menembus celah badai abu. Tebasan tepat mendarat sambil menjaga jarak aman (Benteng)."
+          },
+          "onFail": {
+            "damagePlayer": 4,
+            "narrativeText": "Guncangan tanah menggoyahkan pijakanmu hingga hantaman bara mengenai tubuh."
+          }
+        },
+        {
+          "id": "taktik_reruntuhan",
+          "label": "Picu runtuhan batu untuk membutakan & membakarnya",
+          "stat": "CRD",
+          "dc": 14,
+          "onSuccess": {
+            "damageEnemy": 4,
+            "addEnemyStatus": "BUTA",
+            "statusTurns": 2,
+            "narrativeText": "Hujan kerikil abu menutup mata raksasa itu (Buta)! Kesempatan emas untuk serangan berikut."
+          },
+          "onFail": {
+            "damagePlayer": 4,
+            "narrativeText": "Raksasa menghancurkan batu lemparanmu dengan satu ayunan dan membalas!"
+          }
+        }
+      ]
+    }
+  ]
+}

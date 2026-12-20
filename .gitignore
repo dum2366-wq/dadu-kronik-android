@@ -1,0 +1,24 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+dist/
+*.apk
+*.aab
+*.dex
+
+# Local configuration & secrets
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_obsidian">#110F16</color>
+    <color name="surface_slate">#1E1A28</color>
+    <color name="surface_slate_alt">#262133</color>
+    <color name="surface_input">#171320</color>
+    <color name="gold_antique">#C9A24B</color>
+    <color name="gold_bright">#E4C373</color>
+    <color name="gold_dim">#5E4C28</color>
+    <color name="text_parchment">#EDE2CC</color>
+    <color name="text_muted_sand">#B4A68E</color>
+    <color name="status_emerald">#2E7D5B</color>
+    <color name="status_emerald_bright">#43A97C</color>
+    <color name="status_crimson">#B33939</color>
+    <color name="status_crimson_flash">#44B33939</color>
+    <color name="accent_amber">#D9822B</color>
+    <color name="overlay_dark">#CC110F16</color>
+    <color name="focus_empty">#3A3347</color>
+    <color name="hp_track">#2E283A</color>
+</resources>

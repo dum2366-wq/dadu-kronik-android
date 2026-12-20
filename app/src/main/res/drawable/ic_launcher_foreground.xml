@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer D20 Icosahedron Silhouette -->
+    <path
+        android:fillColor="#8C262E"
+        android:pathData="M54,20 L83,37 L83,71 L54,88 L25,71 L25,37 Z"
+        android:strokeWidth="2.8"
+        android:strokeColor="#E5C068" />
+    <!-- Facet Highlights -->
+    <path
+        android:fillColor="#B33939"
+        android:pathData="M54,20 L74,47 L34,47 Z" />
+    <path
+        android:fillColor="#6D1D24"
+        android:pathData="M54,88 L34,63 L74,63 Z" />
+    <path
+        android:fillColor="#9F2E35"
+        android:pathData="M25,37 L54,20 L34,47 Z" />
+    <path
+        android:fillColor="#772028"
+        android:pathData="M83,37 L54,20 L74,47 Z" />
+    <!-- Gold Inner Facet Lines -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,20 L34,47 L54,75 L74,47 Z M25,37 L34,47 L25,71 M83,37 L74,47 L83,71 M34,47 L74,47 M34,47 L54,88 M74,47 L54,88"
+        android:strokeWidth="1.6"
+        android:strokeColor="#C9A24B" />
+    <!-- Center Emblem "20" stylized -->
+    <path
+        android:fillColor="#EDE2CC"
+        android:pathData="M43,53 L43,50 C43,47 45.5,45.5 48,45.5 C50.5,45.5 52,47 52,49.2 C52,51 50.8,52.2 48.2,54.2 L45.5,56.2 L52,56.2 L52,58.6 L42.5,58.6 L42.5,56.6 L46.7,53 C48.4,51.6 49.3,50.7 49.3,49.5 C49.3,48.5 48.7,47.8 47.6,47.8 C46.4,47.8 45.7,48.6 45.7,49.8 L45.7,53 Z" />
+    <path
+        android:fillColor="#EDE2CC"
+        android:pathData="M59.5,45.5 C62.7,45.5 64.5,48 64.5,52.1 C64.5,56.2 62.7,58.8 59.5,58.8 C56.3,58.8 54.5,56.2 54.5,52.1 C54.5,48 56.3,45.5 59.5,45.5 Z M59.5,47.9 C57.9,47.9 57.2,49.5 57.2,52.1 C57.2,54.8 57.9,56.4 59.5,56.4 C61.1,56.4 61.8,54.8 61.8,52.1 C61.8,49.5 61.1,47.9 59.5,47.9 Z" />
+</vector>
