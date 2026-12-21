@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "curses": [
+    {
+      "id": "beban_takdir",
+      "name": "Beban Takdir",
+      "desc": "+1 DC pada semua cek aksi dadu.",
+      "scoreBonusPct": 25
+    },
+    {
+      "id": "jiwa_rapuh",
+      "name": "Jiwa Rapuh",
+      "desc": "Fokus maksimal turun menjadi 2.",
+      "scoreBonusPct": 25
+    },
+    {
+      "id": "gema_kelam",
+      "name": "Gema Kelam",
+      "desc": "HP musuh biasa +20%, mini-bos & bos +15%.",
+      "scoreBonusPct": 25
+    },
+    {
+      "id": "pasar_serakah",
+      "name": "Pasar Serakah",
+      "desc": "Harga pedagang & biaya tempa +30%.",
+      "scoreBonusPct": 25
+    },
+    {
+      "id": "luka_abadi",
+      "name": "Luka Abadi",
+      "desc": "Pemulihan HP di Kemah & ramuan -1 (min 1).",
+      "scoreBonusPct": 25
+    }
+  ]
+}

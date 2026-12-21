@@ -156,6 +156,60 @@
                     app:strokeColor="@color/gold_antique" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBossRush"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="⚔ Boss Rush"
+                    android:textAllCaps="false"
+                    android:textColor="@color/status_crimson"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="@color/status_crimson" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCurses"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="☠ Sumpah (0)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_parchment"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="@color/gold_dim" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTutorial"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Latihan (?)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_muted_sand"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="@color/gold_dim" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvDailyBest"
                 android:layout_width="match_parent"

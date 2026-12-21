@@ -37,7 +37,8 @@ class ContentRepository(
     val mainEndings: List<MainEndingDef>,
     val layerB: Map<String, Map<String, String>>,
     val roleEpilogues: Map<String, String>,
-    val companionEpilogues: Map<String, String>
+    val companionEpilogues: Map<String, String>,
+    val curses: List<com.example.dadukronik.model.CurseDef> = emptyList()
 ) {
     val allRoles: List<RoleDef> get() = roles.values.toList()
     val allNodes: List<NodeDef> get() = nodesById.values.sortedWith(compareBy({ it.chapter }, { it.stepIndex }, { it.id }))
@@ -65,6 +66,7 @@ class ContentRepository(
     companion object {
         fun fromAssets(context: Context): ContentRepository {
             fun read(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
+            val cursesJson = try { read("curses.json") } catch (_: Exception) { null }
             return fromJsonStrings(
                 rolesJson = read("roles.json"),
                 itemsJson = read("items.json"),
@@ -76,18 +78,21 @@ class ContentRepository(
                     read("chapters/chapter_3.json"),
                     read("chapters/chapter_4.json")
                 ),
-                endingsJson = read("endings.json")
+                endingsJson = read("endings.json"),
+                cursesJson = cursesJson
             )
         }
 
         fun fromDirectory(assetsDir: File): ContentRepository {
+            val cursesFile = File(assetsDir, "curses.json")
             return fromJsonStrings(
                 rolesJson = File(assetsDir, "roles.json").readText(),
                 itemsJson = File(assetsDir, "items.json").readText(),
                 skillsJson = File(assetsDir, "skills.json").readText(),
                 companionsJson = File(assetsDir, "companions.json").readText(),
                 chaptersJson = (1..4).map { File(assetsDir, "chapters/chapter_$it.json").readText() },
-                endingsJson = File(assetsDir, "endings.json").readText()
+                endingsJson = File(assetsDir, "endings.json").readText(),
+                cursesJson = if (cursesFile.exists()) cursesFile.readText() else null
             )
         }
 
@@ -97,7 +102,8 @@ class ContentRepository(
             skillsJson: String,
             companionsJson: String,
             chaptersJson: List<String>,
-            endingsJson: String
+            endingsJson: String,
+            cursesJson: String? = null
         ): ContentRepository {
             val roles = parseRoles(rolesJson)
             val (items, relics, recipes) = parseItems(itemsJson)
@@ -105,6 +111,7 @@ class ContentRepository(
             val companions = parseCompanions(companionsJson)
             val (nodes, chapterTitles) = parseChapters(chaptersJson)
             val (mainEndings, layerB, roleEpilogues, compEpilogues) = parseEndings(endingsJson)
+            val curses = parseCurses(cursesJson)
             return ContentRepository(
                 roles = roles,
                 items = items,
@@ -120,8 +127,23 @@ class ContentRepository(
                 mainEndings = mainEndings,
                 layerB = layerB,
                 roleEpilogues = roleEpilogues,
-                companionEpilogues = compEpilogues
+                companionEpilogues = compEpilogues,
+                curses = curses
             )
+        }
+
+        private fun parseCurses(raw: String?): List<com.example.dadukronik.model.CurseDef> {
+            if (raw.isNullOrBlank()) return emptyList()
+            val arr = JSONObject(raw).getJSONArray("curses")
+            return (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                com.example.dadukronik.model.CurseDef(
+                    id = o.getString("id"),
+                    name = o.getString("name"),
+                    desc = o.getString("desc"),
+                    scoreBonusPct = o.optInt("scoreBonusPct", 25)
+                )
+            }
         }
 
         private fun parseRoles(raw: String): Map<String, RoleDef> {

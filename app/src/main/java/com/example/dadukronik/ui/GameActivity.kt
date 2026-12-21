@@ -2,18 +2,19 @@ package com.example.dadukronik.ui
 
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -24,8 +25,13 @@ import com.example.dadukronik.ai.HybridAiClient
 import com.example.dadukronik.audio.BgmManager
 import com.example.dadukronik.audio.SoundFx
 import com.example.dadukronik.databinding.ActivityGameBinding
+import com.example.dadukronik.engine.ChroniclerEngine
+import com.example.dadukronik.engine.CodexData
 import com.example.dadukronik.engine.ContentRepository
+import com.example.dadukronik.engine.EndingCardMetaBuilder
 import com.example.dadukronik.engine.EndingEvaluator
+import com.example.dadukronik.engine.GamePacing
+import com.example.dadukronik.engine.PacingPreset
 import com.example.dadukronik.engine.RandomDiceRoller
 import com.example.dadukronik.engine.RuleEngine
 import com.example.dadukronik.engine.RunPersistence
@@ -36,6 +42,8 @@ import com.example.dadukronik.model.DiceOutcome
 import com.example.dadukronik.model.GamePhase
 import com.example.dadukronik.model.GameState
 import com.example.dadukronik.model.NodeType
+import com.example.dadukronik.model.RollMode
+import com.example.dadukronik.model.StatusType
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -46,10 +54,13 @@ class GameActivity : AppCompatActivity() {
         const val EXTRA_ROLE_ID = "extra_role_id"
         const val EXTRA_NEW_RUN = "extra_new_run"
         const val EXTRA_DAILY_SEED = "extra_daily_seed"
+        const val EXTRA_BOSS_RUSH = "extra_boss_rush"
+        const val EXTRA_CURSES = "extra_curses"
     }
 
     private lateinit var binding: ActivityGameBinding
     private lateinit var repo: ContentRepository
+    private lateinit var chronicler: ChroniclerEngine
     private lateinit var ruleEngine: RuleEngine
     private lateinit var soundFx: SoundFx
     private val aiClient = HybridAiClient()
@@ -58,6 +69,7 @@ class GameActivity : AppCompatActivity() {
     private lateinit var state: GameState
     private var isBusy: Boolean = false
     private var endingRecorded: Boolean = false
+    private var lastChapterSeen: Int = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -78,22 +90,31 @@ class GameActivity : AppCompatActivity() {
         }
 
         repo = ContentRepository.fromAssets(this)
+        chronicler = ChroniclerEngine.fromAssets(this)
         settings = RunPersistence.loadSettings(this)
         soundFx = SoundFx(this, settings.mutedSfx, settings.sfxVolume)
         BgmManager.setVolumeAndMute(settings.bgmVolume, settings.mutedBgm)
+        binding.d20DiceView.setSkin(settings.selectedDiceSkin)
 
         val dailySeed = intent.getStringExtra(EXTRA_DAILY_SEED)
+        val isBossRush = intent.getBooleanExtra(EXTRA_BOSS_RUSH, false)
+        val curses = intent.getStringArrayListExtra(EXTRA_CURSES)?.toSet().orEmpty()
         val roller = if (!dailySeed.isNullOrBlank()) RandomDiceRoller(Random(dailySeed.hashCode().toLong())) else RandomDiceRoller()
         ruleEngine = RuleEngine(repo, roller)
 
         val isNewRun = intent.getBooleanExtra(EXTRA_NEW_RUN, false)
-        state = if (isNewRun) {
-            val roleId = intent.getStringExtra(EXTRA_ROLE_ID) ?: "pejuang"
-            ruleEngine.startNewGame(roleId, settings.freeActionQuota, dailySeed)
-        } else {
-            RunPersistence.loadGame(this) ?: ruleEngine.startNewGame("pejuang", settings.freeActionQuota)
+        val roleId = intent.getStringExtra(EXTRA_ROLE_ID) ?: "pejuang"
+        state = when {
+            isNewRun && isBossRush -> ruleEngine.startBossRush(roleId, curses)
+            isNewRun -> ruleEngine.startNewGame(roleId, settings.freeActionQuota, dailySeed, curses)
+            else -> RunPersistence.loadGame(this) ?: ruleEngine.startNewGame("pejuang", settings.freeActionQuota)
+        }
+        lastChapterSeen = ruleEngine.getCurrentNode(state).chapter
+        if (curses.isNotEmpty()) {
+            state = state.copy(lastChroniclerLine = chronicler.pickLine("OATH_ACTIVE"))
         }
         RunPersistence.saveGame(this, state)
+        RunPersistence.saveCheckpoint(this, state)
 
         bindControls()
         renderState()
@@ -108,24 +129,12 @@ class GameActivity : AppCompatActivity() {
         }
         binding.btnBag.setOnClickListener {
             soundFx.play(SoundFx.Sfx.TAP)
-            val node = ruleEngine.getCurrentNode(state)
             InventoryBottomSheet.show(
-                context = this,
-                repo = repo,
-                state = state,
-                currentNodeType = node.type,
-                onUseItem = { itemId ->
-                    soundFx.play(SoundFx.Sfx.HEAL)
-                    applyAndRender(ruleEngine.useItem(state, itemId))
-                },
-                onBuyItem = { itemId ->
-                    soundFx.play(SoundFx.Sfx.TAP)
-                    applyAndRender(ruleEngine.buyItem(state, itemId))
-                },
-                onCraftRecipe = { recipeId ->
-                    soundFx.play(SoundFx.Sfx.LEVEL_UP)
-                    applyAndRender(ruleEngine.craftRecipe(state, recipeId))
-                }
+                context = this, repo = repo, state = state,
+                currentNodeType = ruleEngine.getCurrentNode(state).type,
+                onUseItem = { soundFx.play(SoundFx.Sfx.HEAL); applyAndRender(ruleEngine.useItem(state, it)) },
+                onBuyItem = { soundFx.play(SoundFx.Sfx.TAP); applyAndRender(ruleEngine.buyItem(state, it)) },
+                onCraftRecipe = { soundFx.play(SoundFx.Sfx.LEVEL_UP); applyAndRender(ruleEngine.craftRecipe(state, it)) }
             )
         }
         binding.btnSettings.setOnClickListener {
@@ -135,6 +144,7 @@ class GameActivity : AppCompatActivity() {
                 soundFx.isMuted = updated.mutedSfx
                 soundFx.volume = updated.sfxVolume
                 BgmManager.setVolumeAndMute(updated.bgmVolume, updated.mutedBgm)
+                binding.d20DiceView.setSkin(updated.selectedDiceSkin)
                 renderState()
             }
         }
@@ -179,20 +189,21 @@ class GameActivity : AppCompatActivity() {
             applyAndRender(ruleEngine.acceptFailedRoll(state))
             maybeFetchAiNarration(state.lastOutcome)
         }
+        binding.btnShareEnding.text = "Bagikan Kartu"
         binding.btnShareEnding.setOnClickListener {
-            val end = state.endingResult ?: return@setOnClickListener
-            val shareText = "Dadu Kronik v2.0.0 — ${end.mainEnding.title} (${end.destinyCode})\n" +
-                "Role: ${ruleEngine.getRole(state).displayName} Lv${state.level} | Skor: ${state.score}\n" +
-                end.mainEnding.summary
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, shareText)
-            }, "Bagikan Kronik"))
+            val meta = try {
+                EndingCardMetaBuilder.build(state, repo, settings.selectedFrameTheme)
+            } catch (_: Exception) { null } ?: return@setOnClickListener
+            EndingCardRenderer.renderAndShare(this, meta)
         }
         binding.btnPlayAgain.setOnClickListener {
             soundFx.play(SoundFx.Sfx.TAP)
             endingRecorded = false
-            state = ruleEngine.startNewGame(state.roleId, settings.freeActionQuota, state.dailySeed)
+            state = if (state.isBossRush) {
+                ruleEngine.startBossRush(state.roleId, state.activeCurses)
+            } else {
+                ruleEngine.startNewGame(state.roleId, settings.freeActionQuota, state.dailySeed, state.activeCurses)
+            }
             RunPersistence.saveGame(this, state)
             binding.d20DiceView.setStaticResult(20, D20DiceView.DiceVisualState.IDLE)
             renderState()
@@ -202,11 +213,15 @@ class GameActivity : AppCompatActivity() {
     }
 
     private fun applyAndRender(nextState: GameState) {
-        val prevComps = state.companions.size
-        val prevLevel = state.level
-        state = nextState
-        if (state.companions.size > prevComps) soundFx.play(SoundFx.Sfx.RECRUIT)
-        if (state.level > prevLevel) soundFx.play(SoundFx.Sfx.LEVEL_UP)
+        val prev = state
+        state = updateChronicler(prev, nextState)
+        val newChapter = ruleEngine.getCurrentNode(state).chapter
+        if (newChapter != lastChapterSeen) {
+            lastChapterSeen = newChapter
+            RunPersistence.saveCheckpoint(this, state)
+        }
+        if (state.companions.size > prev.companions.size) soundFx.play(SoundFx.Sfx.RECRUIT)
+        if (state.level > prev.level) soundFx.play(SoundFx.Sfx.LEVEL_UP)
         RunPersistence.saveGame(this, state)
         checkEndingRecorded()
         renderState()
@@ -214,13 +229,26 @@ class GameActivity : AppCompatActivity() {
         checkPendingLevelUp()
     }
 
+    private fun updateChronicler(prev: GameState, next: GameState): GameState {
+        val line = when {
+            next.endingResult?.mainEnding?.id == "end_dikhianati_kawah" -> chronicler.pickLine("COMPANION_BETRAYAL")
+            next.phase == GamePhase.VICTORY && prev.phase != GamePhase.VICTORY -> chronicler.pickLine("VICTORY")
+            next.bossPhaseTwo && !prev.bossPhaseTwo -> chronicler.pickLine("BOSS_PHASE_2")
+            next.companions.size > prev.companions.size && prev.companions.isEmpty() -> chronicler.pickLine("FIRST_COMPANION_JOIN")
+            next.companions.any { it.loyalty >= 4 } && prev.companions.none { it.loyalty >= 4 } -> chronicler.pickLine("LOYALTY_HIGH")
+            ruleEngine.getCurrentNode(next).chapter != ruleEngine.getCurrentNode(prev).chapter -> chronicler.pickLine("CHAPTER_ENTER")
+            next.lastOutcome?.isCritSuccess == true && next.lastOutcome != prev.lastOutcome -> chronicler.pickLine("NAT_20")
+            next.lastOutcome?.isCritFail == true && next.lastOutcome != prev.lastOutcome -> chronicler.pickLine("NAT_1")
+            else -> next.lastChroniclerLine
+        }
+        return if (line != next.lastChroniclerLine) next.copy(lastChroniclerLine = line) else next
+    }
+
     private fun handleAction(action: ActionOption) {
         if (isBusy || state.phase != GamePhase.ACTIVE) return
         soundFx.play(SoundFx.Sfx.TAP)
         val next = ruleEngine.executeAction(state, action)
-        if (next.lastOutcome != null) {
-            animateTransition(next)
-        } else {
+        if (next.lastOutcome != null) animateTransition(next) else {
             soundFx.play(SoundFx.Sfx.HEAL)
             applyAndRender(next)
         }
@@ -251,6 +279,7 @@ class GameActivity : AppCompatActivity() {
         isBusy = true
         setActionButtonsEnabled(false)
         soundFx.play(SoundFx.Sfx.DICE_ROLL)
+        val preset = PacingPreset.fromId(settings.pacingId)
 
         val visualState = when {
             outcome.isCritSuccess -> D20DiceView.DiceVisualState.CRIT_SUCCESS
@@ -259,11 +288,22 @@ class GameActivity : AppCompatActivity() {
             else -> D20DiceView.DiceVisualState.FAIL
         }
 
-        binding.d20DiceView.animateRoll(outcome.rawRoll, visualState) {
+        binding.d20DiceView.animateRoll(
+            finalValue = outcome.rawRoll,
+            visualState = visualState,
+            durationMs = GamePacing.rollAnimMs(preset),
+            secondFinal = outcome.secondRoll,
+            mode = outcome.rollMode
+        ) {
             isBusy = false
-            val prevLevel = state.level
-            state = nextState
-            if (state.level > prevLevel) soundFx.play(SoundFx.Sfx.LEVEL_UP)
+            val prev = state
+            state = updateChronicler(prev, nextState)
+            val newChapter = ruleEngine.getCurrentNode(state).chapter
+            if (newChapter != lastChapterSeen) {
+                lastChapterSeen = newChapter
+                RunPersistence.saveCheckpoint(this, state)
+            }
+            if (state.level > prev.level) soundFx.play(SoundFx.Sfx.LEVEL_UP)
             RunPersistence.saveGame(this, state)
             triggerOutcomeFeedback(outcome)
             checkEndingRecorded()
@@ -282,9 +322,27 @@ class GameActivity : AppCompatActivity() {
             soundFx.play(SoundFx.Sfx.ENDING)
             val gallery = RunPersistence.loadGallery(this)
             val end = state.endingResult ?: EndingEvaluator.evaluate(state, repo, gallery.unlockedEndings)
-            val withNewFlag = end.copy(isNewEnding = !gallery.unlockedEndings.contains(end.mainEnding.id))
-            state = state.copy(endingResult = withNewFlag)
+            state = state.copy(endingResult = end.copy(isNewEnding = !gallery.unlockedEndings.contains(end.mainEnding.id)))
             RunPersistence.saveGallery(this, ruleEngine.recordRunToGallery(gallery, state))
+
+            // Offer Chapter Checkpoint retry once on defeat in normal campaign
+            if (state.phase == GamePhase.DEFEAT && !state.isBossRush && state.activeCurses.isEmpty() && state.dailySeed == null && !state.chapterCheckpointUsed) {
+                val cp = RunPersistence.loadCheckpoint(this)
+                if (cp != null) {
+                    AlertDialog.Builder(this)
+                        .setTitle("Ulang dari Awal Bab ${repo.getNode(cp.currentNodeId).chapter}?")
+                        .setMessage("Kamu bisa mencoba ulang 1x gratis dari checkpoint awal bab ini.")
+                        .setPositiveButton("Ulang Bab") { _, _ ->
+                            endingRecorded = false
+                            state = cp.copy(chapterCheckpointUsed = true)
+                            RunPersistence.saveGame(this, state)
+                            renderState()
+                            updateAdaptiveBgm()
+                        }
+                        .setNegativeButton("Terima Akhir", null)
+                        .show()
+                }
+            }
         }
     }
 
@@ -345,23 +403,15 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    private fun playScreenShake() {
-        ObjectAnimator.ofFloat(binding.cardScene, "translationX", 0f, -16f, 16f, -10f, 10f, 0f).setDuration(360L).start()
-    }
-
-    private fun playRedFlash() {
-        binding.viewFlashOverlay.alpha = 0.34f
-        binding.viewFlashOverlay.animate().alpha(0f).setDuration(340L).start()
-    }
+    private fun playScreenShake() { ObjectAnimator.ofFloat(binding.cardScene, "translationX", 0f, -16f, 16f, -10f, 10f, 0f).setDuration(360L).start() }
+    private fun playRedFlash() { binding.viewFlashOverlay.alpha = 0.34f; binding.viewFlashOverlay.animate().alpha(0f).setDuration(340L).start() }
 
     @SuppressLint("MissingPermission")
     private fun vibrate(pattern: LongArray) {
         try {
             val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-            } else {
-                @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-            }
+            } else { @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator }
             v.vibrate(VibrationEffect.createWaveform(pattern, -1))
         } catch (_: Exception) {}
     }
@@ -369,6 +419,8 @@ class GameActivity : AppCompatActivity() {
     private fun renderState() {
         val node = ruleEngine.getCurrentNode(state)
         val role = ruleEngine.getRole(state)
+        val textScale = if (settings.largeText) 1.18f else 1.0f
+        binding.tvNarrative.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f * textScale)
         updateMuteIcon()
 
         binding.tvHpLabel.text = "HP ${state.hp}/${state.maxHp}"
@@ -376,20 +428,30 @@ class GameActivity : AppCompatActivity() {
         binding.pbPlayerHp.progress = state.hp
         val hpRatio = state.hp.toFloat() / state.maxHp.coerceAtLeast(1)
         binding.pbPlayerHp.progressTintList = ContextCompat.getColorStateList(
-            this,
-            when { hpRatio > 0.5f -> R.color.status_emerald_bright; hpRatio > 0.25f -> R.color.accent_amber; else -> R.color.status_crimson }
+            this, when { hpRatio > 0.5f -> R.color.status_emerald_bright; hpRatio > 0.25f -> R.color.accent_amber; else -> R.color.status_crimson }
         )
 
         val nextXp = ruleEngine.getXpForNextLevel(state.level)
         binding.pbPlayerXp.max = nextXp.coerceAtLeast(1)
         binding.pbPlayerXp.progress = state.xp.coerceAtMost(nextXp)
-
         binding.tvFocusPips.text = (0 until state.maxFocus).joinToString(" ") { if (it < state.focus) "●" else "○" }
         binding.tvGold.text = "${state.gold}g"
-        val dailyTag = if (!state.dailySeed.isNullOrBlank()) " • Daily" else ""
-        binding.tvNodeStep.text = "Bab ${node.chapter} • Lv ${state.level} • ${role.displayName}$dailyTag"
+        val tags = buildString {
+            if (!state.dailySeed.isNullOrBlank()) append(" • Daily")
+            if (state.isBossRush) append(" • Rush")
+            if (state.activeCurses.isNotEmpty()) append(" • ☠${state.activeCurses.size}")
+        }
+        binding.tvNodeStep.text = "Bab ${node.chapter} • Lv ${state.level} • ${role.displayName}$tags"
 
-        // Companion Mini Bar
+        // GM Chronicler strip
+        if (state.lastChroniclerLine.isNotBlank()) {
+            binding.llChroniclerStrip.visibility = View.VISIBLE
+            binding.tvChroniclerLine.text = state.lastChroniclerLine
+        } else {
+            binding.llChroniclerStrip.visibility = View.GONE
+        }
+
+        // Companion bar
         val dp = resources.displayMetrics.density
         if (state.companions.isEmpty()) {
             binding.llCompanionBar.visibility = View.GONE
@@ -399,36 +461,44 @@ class GameActivity : AppCompatActivity() {
             for (ac in state.companions) {
                 val def = repo.getCompanion(ac.id) ?: continue
                 val chip = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     setBackgroundResource(if (ac.assistCooldownLeft == 0) R.drawable.bg_badge_gold else R.drawable.bg_panel_subtle)
                     setPadding((8 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { marginEnd = (6 * dp).toInt() }
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = (6 * dp).toInt() }
                     setOnClickListener {
                         if (isBusy || state.phase != GamePhase.ACTIVE) return@setOnClickListener
-                        soundFx.play(SoundFx.Sfx.RECRUIT)
-                        applyAndRender(ruleEngine.executeCompanionAssist(state, ac.id))
+                        if (node.type == NodeType.CAMP && !state.chattedInNodes.contains(node.id)) {
+                            AlertDialog.Builder(this@GameActivity)
+                                .setTitle("Ngobrol dengan ${def.name}")
+                                .setMessage("${def.name} tampak merenung di dekat api unggun. Bagaimana tanggapanmu?")
+                                .setPositiveButton("Dukung & semangati (+1 Loyalitas)") { _, _ ->
+                                    soundFx.play(SoundFx.Sfx.RECRUIT)
+                                    applyAndRender(ruleEngine.chatWithCompanionAtCamp(state, ac.id, true))
+                                }
+                                .setNegativeButton("Tegur keras (-1 Loyalitas)") { _, _ ->
+                                    applyAndRender(ruleEngine.chatWithCompanionAtCamp(state, ac.id, false))
+                                }
+                                .setNeutralButton("Tutup", null)
+                                .show()
+                        } else {
+                            soundFx.play(SoundFx.Sfx.RECRUIT)
+                            applyAndRender(ruleEngine.executeCompanionAssist(state, ac.id))
+                        }
                     }
                 }
                 val pid = resources.getIdentifier(def.portraitRes, "drawable", packageName)
                 if (pid != 0) chip.addView(ImageView(this).apply {
-                    setImageResource(pid)
-                    layoutParams = LinearLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt())
+                    setImageResource(pid); layoutParams = LinearLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt())
                 })
+                val hint = if (node.type == NodeType.CAMP && !state.chattedInNodes.contains(node.id)) "Ngobrol" else if (ac.assistCooldownLeft == 0) "Siap!" else "CD ${ac.assistCooldownLeft}"
                 chip.addView(TextView(this).apply {
-                    val ready = if (ac.assistCooldownLeft == 0) "Siap!" else "CD ${ac.assistCooldownLeft}"
-                    text = " ${def.name} ♥${ac.loyalty} • $ready"
-                    setTextColor(ContextCompat.getColor(this@GameActivity, R.color.text_parchment))
-                    textSize = 10.5f
+                    text = " ${def.name} ♥${ac.loyalty} • $hint"
+                    setTextColor(ContextCompat.getColor(this@GameActivity, R.color.text_parchment)); textSize = 10.5f
                 })
                 binding.llCompanionBar.addView(chip)
             }
         }
 
-        // Scene art
         val end = state.endingResult
         val artName = when {
             end != null -> end.mainEnding.artworkRes
@@ -438,7 +508,6 @@ class GameActivity : AppCompatActivity() {
         }
         val artId = resources.getIdentifier(artName, "drawable", packageName)
         if (artId != 0) binding.ivSceneArt.setImageResource(artId)
-
         binding.tvNodeTitle.text = when {
             end != null -> end.mainEnding.title + if (end.isNewEnding) " ★ BARU" else ""
             else -> node.title + if (state.bossPhaseTwo && node.type == NodeType.BOSS) " (Fase 2)" else ""
@@ -459,9 +528,10 @@ class GameActivity : AppCompatActivity() {
             binding.tvEnemyIntent.visibility = View.GONE
         }
 
+        // Clickable status chips with exact mechanical tooltips
         binding.llStatusChips.removeAllViews()
-        state.playerStatuses.forEach { binding.llStatusChips.addView(makeChip("Kamu: ${it.type.label} (${it.turnsRemaining})", !it.type.isNegative, dp)) }
-        state.enemyStatuses.forEach { binding.llStatusChips.addView(makeChip("Lawan: ${it.type.label} (${it.turnsRemaining})", false, dp)) }
+        state.playerStatuses.forEach { st -> binding.llStatusChips.addView(makeChip("Kamu: ${st.type.label} (${st.turnsRemaining})", !st.type.isNegative, st.type, st.turnsRemaining, dp)) }
+        state.enemyStatuses.forEach { st -> binding.llStatusChips.addView(makeChip("Lawan: ${st.type.label} (${st.turnsRemaining})", false, st.type, st.turnsRemaining, dp)) }
 
         val outcome = state.lastOutcome
         if (end != null) {
@@ -470,29 +540,28 @@ class GameActivity : AppCompatActivity() {
             binding.tvDiceBanner.setTextColor(ContextCompat.getColor(this, R.color.gold_bright))
             binding.tvNarrative.text = buildString {
                 append(end.mainEnding.summary)
-                append("\n\n— Epilog Negeri —\n")
-                end.biomeEpilogues.forEach { append("• $it\n") }
+                append("\n\n— Epilog Negeri —\n"); end.biomeEpilogues.forEach { append("• $it\n") }
                 append("\n— Peranmu —\n${end.roleEpilogue}")
                 if (end.companionEpilogues.isNotEmpty()) {
-                    append("\n\n— Rekan Perjalanan —\n")
-                    end.companionEpilogues.forEach { (_, text) -> append("• $text\n") }
+                    append("\n\n— Rekan Perjalanan —\n"); end.companionEpilogues.forEach { (_, text) -> append("• $text\n") }
                 }
             }
         } else if (outcome != null) {
             val bonusTotal = outcome.statBonus + outcome.situationalBonus
             val verdict = when { outcome.isCritSuccess -> "KRITIS 20!"; outcome.isCritFail -> "GAGAL 1!"; outcome.isSuccess -> "BERHASIL"; else -> "GAGAL" }
-            binding.tvDiceBanner.text = "d20: ${outcome.rawRoll} ${outcome.stat.code} ${if (bonusTotal >= 0) "+$bonusTotal" else bonusTotal} = ${outcome.total} vs DC ${outcome.dc} • $verdict"
+            val modeTxt = if (outcome.rollMode != RollMode.NORMAL) " ${outcome.rollMode.label}" else ""
+            binding.tvDiceBanner.text = "d20: ${outcome.rawRoll}${modeTxt} ${outcome.stat.code} ${if (bonusTotal >= 0) "+$bonusTotal" else bonusTotal} = ${outcome.total} vs DC ${outcome.dc} • $verdict"
             binding.tvDiceBanner.setTextColor(ContextCompat.getColor(this, when { outcome.isCritSuccess -> R.color.gold_bright; outcome.isSuccess -> R.color.status_emerald_bright; else -> R.color.status_crimson }))
             binding.tvNarrative.text = state.lastNarrative.ifBlank { node.introText }
         } else {
-            binding.tvDiceBanner.text = "Pilih aksimu untuk melempar d20"
-            binding.tvDiceBanner.setTextColor(ContextCompat.getColor(this, R.color.gold_bright))
+            val rm = ruleEngine.resolveRollMode(state)
+            binding.tvDiceBanner.text = if (rm != RollMode.NORMAL) "Kondisi Lemparan: ${rm.label} (2d20)" else "Pilih aksimu untuk melempar d20"
+            binding.tvDiceBanner.setTextColor(ContextCompat.getColor(this, if (rm == RollMode.ADVANTAGE) R.color.status_emerald_bright else if (rm == RollMode.DISADVANTAGE) R.color.status_crimson else R.color.gold_bright))
             binding.tvNarrative.text = state.lastNarrative.ifBlank { node.introText }
         }
 
         val awaitingReroll = state.canReroll && state.lastOutcome?.pendingEffect != null
         binding.llRerollBar.visibility = if (awaitingReroll) View.VISIBLE else View.GONE
-
         val isEnded = state.phase == GamePhase.VICTORY || state.phase == GamePhase.DEFEAT
         binding.llQuickActions.visibility = if (isEnded) View.GONE else View.VISIBLE
         binding.llUtilityRow.visibility = if (isEnded) View.GONE else View.VISIBLE
@@ -500,28 +569,31 @@ class GameActivity : AppCompatActivity() {
 
         if (!isEnded) {
             binding.llQuickActions.removeAllViews()
+            val rm = ruleEngine.resolveRollMode(state)
             for (action in node.actions) {
                 val badge = when {
-                    action.stat != null -> " [${action.stat.code} • DC ${(action.dc - state.nextNodeDcReduction).coerceIn(8, 18)}]"
+                    action.stat != null -> {
+                        val dcEff = ruleEngine.getEffectiveDc(state, action.dc)
+                        val pct = ruleEngine.getActionOddsPercent(state, action)
+                        val modeIcon = when (rm) { RollMode.ADVANTAGE -> " ▲"; RollMode.DISADVANTAGE -> " ▼"; else -> "" }
+                        " [${action.stat.code} DC $dcEff • ~$pct%$modeIcon]"
+                    }
                     action.goldCost > 0 -> " [${action.goldCost}g]"
                     action.hpCost > 0 -> " [-${action.hpCost} HP]"
                     else -> ""
                 }
                 binding.llQuickActions.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                     text = "${action.label}$badge"
-                    isAllCaps = false
-                    textSize = 11.5f
+                    isAllCaps = false; textSize = 11f * (if (settings.largeText) 1.08f else 1f)
                     isEnabled = !awaitingReroll
                     setTextColor(ContextCompat.getColor(this@GameActivity, R.color.text_parchment))
                     setBackgroundColor(ContextCompat.getColor(this@GameActivity, R.color.surface_slate_alt))
                     strokeColor = ContextCompat.getColorStateList(this@GameActivity, R.color.gold_dim)
-                    strokeWidth = (1 * dp).toInt()
-                    cornerRadius = (9 * dp).toInt()
+                    strokeWidth = (1 * dp).toInt(); cornerRadius = (9 * dp).toInt()
                     insetTop = 0; insetBottom = 0
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = (4 * dp).toInt(); minimumHeight = (38 * dp).toInt() }
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = (4 * dp).toInt(); minimumHeight = (38 * dp).toInt()
+                    }
                     setPadding((9 * dp).toInt(), (5 * dp).toInt(), (9 * dp).toInt(), (5 * dp).toInt())
                     setOnClickListener { handleAction(action) }
                 })
@@ -529,18 +601,25 @@ class GameActivity : AppCompatActivity() {
             binding.btnFreeAction.text = "✦ Bebas (${state.freeActionsRemaining}/${state.freeActionsMax})"
             binding.btnFreeAction.isEnabled = !awaitingReroll && state.freeActionsRemaining > 0
             binding.btnSkills.isEnabled = !awaitingReroll && inCombat
-            val hasReadyComp = state.companions.any { it.assistCooldownLeft == 0 }
-            binding.btnAssist.isEnabled = !awaitingReroll && hasReadyComp
+            binding.btnAssist.isEnabled = !awaitingReroll && state.companions.any { it.assistCooldownLeft == 0 }
             binding.btnAssist.text = if (state.companions.isEmpty()) "Teman (-)" else "Teman (${state.companions.count { it.assistCooldownLeft == 0 }})"
         }
     }
 
-    private fun makeChip(label: String, isPositive: Boolean, dp: Float): TextView = TextView(this).apply {
+    private fun makeChip(label: String, isPositive: Boolean, type: StatusType, turns: Int, dp: Float): TextView = TextView(this).apply {
         text = label; textSize = 10f
         setPadding((7 * dp).toInt(), (2 * dp).toInt(), (7 * dp).toInt(), (2 * dp).toInt())
         setBackgroundResource(if (isPositive) R.drawable.bg_badge_gold else R.drawable.bg_badge_crimson)
         setTextColor(ContextCompat.getColor(this@GameActivity, R.color.text_parchment))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = (5 * dp).toInt() }
+        setOnClickListener {
+            val tip = CodexData.tooltipFor(type)
+            AlertDialog.Builder(this@GameActivity)
+                .setTitle("${tip.title} ($turns giliran)")
+                .setMessage(tip.detail)
+                .setPositiveButton("Mengerti", null)
+                .show()
+        }
     }
 
     private fun setActionButtonsEnabled(enabled: Boolean) {

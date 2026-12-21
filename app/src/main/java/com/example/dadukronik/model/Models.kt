@@ -13,6 +13,19 @@ enum class StatType(val code: String, val label: String) {
     }
 }
 
+enum class RollMode(val label: String) {
+    NORMAL("Normal"),
+    ADVANTAGE("▲ ADV"),
+    DISADVANTAGE("▼ DIS")
+}
+
+data class CurseDef(
+    val id: String,
+    val name: String,
+    val desc: String,
+    val scoreBonusPct: Int = 25
+)
+
 enum class StatusType(val label: String, val isNegative: Boolean) {
     BUTA("Buta", true),
     TERBAKAR("Terbakar", true),
@@ -251,6 +264,8 @@ data class DiceOutcome(
     val actionLabel: String,
     val stat: StatType,
     val rawRoll: Int,
+    val secondRoll: Int? = null,
+    val rollMode: RollMode = RollMode.NORMAL,
     val statBonus: Int,
     val itemBonus: Int,
     val situationalBonus: Int,
@@ -272,7 +287,7 @@ data class DiceOutcome(
 enum class GamePhase { ACTIVE, VICTORY, DEFEAT }
 
 data class GameState(
-    val saveVersion: Int = 2,
+    val saveVersion: Int = 3,
     val roleId: String,
     val currentNodeId: String,
     val visitedNodeIds: List<String>,
@@ -295,6 +310,11 @@ data class GameState(
     val formerCompanions: Map<String, String> = emptyMap(), // id -> status tag
     val worldFlags: Set<String> = emptySet(),
     val factionScores: Map<String, Int> = emptyMap(),
+    val activeCurses: Set<String> = emptySet(),
+    val isBossRush: Boolean = false,
+    val bossRushStep: Int = 0,
+    val chattedInNodes: Set<String> = emptySet(),
+    val chapterCheckpointUsed: Boolean = false,
     val playerStatuses: List<StatusEffect> = emptyList(),
     val enemyName: String? = null,
     val enemyHp: Int = 0,
@@ -310,6 +330,8 @@ data class GameState(
     val freeActionsMax: Int = 5,
     val dailySeed: String? = null,
     val memoryBullets: List<String> = emptyList(),
+    val combatLog: List<String> = emptyList(),
+    val lastChroniclerLine: String = "",
     val lastNarrative: String = "",
     val lastOutcome: DiceOutcome? = null,
     val phase: GamePhase = GamePhase.ACTIVE,
@@ -344,9 +366,14 @@ data class GalleryProgress(
     val discoveredRelics: Set<String> = emptySet(),
     val discoveredItems: Set<String> = emptySet(),
     val unlockedCompanionEpilogues: Set<String> = emptySet(),
+    val bestiaryWins: Map<String, Int> = emptyMap(),
+    val bestiaryLosses: Map<String, Int> = emptyMap(),
     val totalCrits: Int = 0,
     val totalEnemiesDefeated: Int = 0,
     val quietChapter2Clear: Boolean = false,
+    val highestOathCount: Int = 0,
+    val bossRushClears: Int = 0,
+    val bossRushBestTurns: Int = 0,
     val dailyBestDate: String = "",
     val dailyBestScore: Int = 0,
     val history: List<RunHistoryEntry> = emptyList()
@@ -375,7 +402,12 @@ data class AiSettings(
     val mutedBgm: Boolean = false,
     val sfxVolume: Float = 0.85f,
     val bgmVolume: Float = 0.55f,
-    val qaUnlockAllRoles: Boolean = false
+    val qaUnlockAllRoles: Boolean = false,
+    val selectedDiceSkin: String = "klasik_emas",
+    val selectedFrameTheme: String = "perkamen_gelap",
+    val largeText: Boolean = false,
+    val pacingId: String = "normal",
+    val tutorialSeen: Boolean = false
 )
 
 data class FreeActionPlan(

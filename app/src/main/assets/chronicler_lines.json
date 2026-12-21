@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "triggers": {
+    "NAT_20": [
+      "Tangan takdir menunduk sejenak! Lemparan dua puluh ini akan ditulis dengan tinta emas.",
+      "Sempurna—bahkan kabut abu terbelah memberi jalan pada keberanianmu.",
+      "Luar biasa! Gema benturan itu membuat musuh ragu bernapas.",
+      "Jika legenda punya detak jantung, barusan ia berdetak untukmu.",
+      "Satu lemparan yang cukup untuk mengubah mitos menjadi kenyataan."
+    ],
+    "NAT_1": [
+      "Ouch... dewa dadu tampaknya sedang berpaling ke arah lain hari ini.",
+      "Angka satu muncul tanpa ampun. Bersiaplah menanggung harganya!",
+      "Di saat paling genting, justru batu kecil yang membuat langkahmu tergelincir.",
+      "Kronik tak selalu manis—kadang ia ditulis dengan luka dan tawa getir.",
+      "Jangan panik, masih ada Fokus jika kamu berani menantang takdir lagi."
+    ],
+    "FIRST_COMPANION_JOIN": [
+      "Perjalanan sunyi kini berakhir. Dua pasang mata lebih tajam di gelapnya abu.",
+      "Sebuah janji baru terikat di dekat api unggun. Jaga baik-baik kepercayaannya.",
+      "Teman seperjalanan tak sekadar perisai—mereka adalah hati yang bisa berbalik.",
+      "Satu langkah bersama bisa mematahkan badai yang tak mampu kau lawan sendiri.",
+      "Catat hari ini dalam kronikmu: kamu tak lagi berjalan seorang diri."
+    ],
+    "LOYALTY_HIGH": [
+      "Ikatan kalian telah mengeras melampaui baja. Ia siap menahan maut untukmu.",
+      "Di tanah yang penuh pengkhianatan, kesetiaan seperti ini lebih langka dari emas.",
+      "Tatapan yakin di mata rekanmu memberi kekuatan yang tak tertulis di dadu.",
+      "Kalian bukan lagi sekutu sementara—kalian sudah menjadi saudara dalam abu."
+    ],
+    "LOYALTY_DROP": [
+      "Udara di antara kalian mendadak dingin. Ada retak tipis di balik senyumnya.",
+      "Hati-hati—kepercayaan yang terluka jarang sembuh tanpa meninggalkan bekas.",
+      "Langkah rekanmu sedikit tertinggal di belakang. Mungkin saatnya bicara di Kemah.",
+      "Kata-kata tajam lebih berbahaya daripada belati berkarat."
+    ],
+    "BOSS_PHASE_2": [
+      "Awas! Wujud aslinya baru saja terbangun—badai sesungguhnya dimulai!",
+      "Retakan amarah membakar seluruh arena. Jangan sampai lengah!",
+      "Setengah tenaga musuh lenyap, namun murkanya berlipat ganda!",
+      "Inilah bagian yang selalu membuat para pengelana sebelumnya berhenti bernapas."
+    ],
+    "CHAPTER_ENTER": [
+      "Angin berganti aroma, tandanya babak baru dalam kronikmu telah dibuka.",
+      "Langit di depan semakin berat—persiapkan bekal dan pikiranmu.",
+      "Jejak lama tertinggal di belakang. Kini hanya ada pilihan di hadapanmu.",
+      "Setiap bioma menyimpan aturan kejamnya sendiri. Bacalah tanda-tandanya.",
+      "Peta makin dalam, taruhan makin tinggi. Semoga dadumu tetap berpihak."
+    ],
+    "OATH_ACTIVE": [
+      "Sumpah Kutukan telah terukir. Tak ada hadiah besar tanpa beban yang pedih.",
+      "Kamu sendiri yang memilih jalan berduri ini—buktikan kamu pantas menaklukkannya!",
+      "Hawa gelap berbisik lebih kencang hari ini. Setiap poin skor akan terasa manis.",
+      "Beban kutukan menggantung di bahumu, namun tekadmu tampak tak goyah."
+    ],
+    "COMPANION_BETRAYAL": [
+      "Terkutuk! Kepercayaan yang retak akhirnya berubah menjadi belati di punggungmu.",
+      "Inilah pengkhianatan paling sunyi di ambang Kawah Mahkota...",
+      "Hutan Abu pernah memperingatkan: jangan abaikan hati rekan yang mendingin.",
+      "Satu keputusan masa lalu akhirnya menagih bayarannya hari ini."
+    ],
+    "VICTORY": [
+      "Tirai abu tersingkap! Kronikmu akhirnya menemukan nada penutup yang pantas.",
+      "Dari gerbang sunyi hingga kawah membara—namamu kini abadi di lembaran takdir.",
+      "Lentera emas menyala di atas reruntuhan. Istirahatlah sejenak, sang legenda.",
+      "Satu kisah usai, namun masih banyak jalan rahasia menunggu untuk dibuka.",
+      "Bagus sekali! Jangan lupa bagikan kartu takdirmu sebelum memulai ekspedisi baru."
+    ]
+  }
+}

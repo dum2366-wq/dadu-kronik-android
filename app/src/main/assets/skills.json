@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "xpCurve": [0, 35, 80, 140, 210, 295, 390, 500],
+  "xpCurve": [0, 45, 105, 180, 270, 375, 495, 640],
   "levelRewards": [
     { "level": 2, "hpGain": 2, "choices": [
       { "id": "perk_hp", "label": "+4 HP Maks & pulih 4 HP", "hpBonus": 4 },

@@ -126,38 +126,38 @@
       "artworkRes": "node_raksasa_abu",
       "introText": "Raksasa setinggi menara dengan mahkota lava mengaum mengguncang kawah! \"Siapa berani merampas api purba?!\"",
       "enemyName": "Raksasa Mahkota Bara",
-      "enemyMaxHp": 34,
-      "enemyBaseDamage": 6,
+      "enemyMaxHp": 64,
+      "enemyBaseDamage": 8,
       "xpReward": 120,
       "enemyIntents": [
-        { "title": "Sapuan Gada Lava", "damage": 6, "isHeavy": false },
-        { "title": "Hantaman Tanah Bara", "damage": 7, "isHeavy": true, "statusToApply": "TERBAKAR" },
-        { "title": "Auman Badai Abu", "damage": 6, "isHeavy": true, "statusToApply": "BUTA" }
+        { "title": "Sapuan Gada Lava", "damage": 7, "isHeavy": false },
+        { "title": "Hantaman Tanah Bara", "damage": 8, "isHeavy": true, "statusToApply": "TERBAKAR" },
+        { "title": "Auman Badai Abu", "damage": 7, "isHeavy": true, "statusToApply": "BUTA" }
       ],
       "actions": [
         {
           "id": "ch4_b1_tng",
           "label": "Hantam retakan inti bara di dadanya",
           "stat": "TNG",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Retakan dadanya meledak memancarkan percikan emas!" },
-          "onFail": { "damagePlayer": 5, "addPlayerStatus": "TERBAKAR", "narrativeText": "Hawa lava menyambar wajahmu!" }
+          "onFail": { "damagePlayer": 8, "addPlayerStatus": "TERBAKAR", "narrativeText": "Hawa lava menyambar wajahmu!" }
         },
         {
           "id": "ch4_b1_klc",
           "label": "Hindari gada & tebas sendi lututnya",
           "stat": "KLC",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 6, "addPlayerStatus": "TERLINDUNGI", "narrativeText": "Kamu menembus celah api dan mendaratkan tebasan!" },
-          "onFail": { "damagePlayer": 5, "narrativeText": "Guncangan tanah menggoyahkan langkahmu!" }
+          "onFail": { "damagePlayer": 8, "narrativeText": "Guncangan tanah menggoyahkan langkahmu!" }
         },
         {
           "id": "ch4_b1_crd",
           "label": "Runtuhkan pilar batu untuk memadamkan mahkotanya",
           "stat": "CRD",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "BUTA", "narrativeText": "Debu abu membutakan raksasa itu seketika!" },
-          "onFail": { "damagePlayer": 5, "narrativeText": "Raksasa menghancurkan batu dan membalas!" }
+          "onFail": { "damagePlayer": 8, "narrativeText": "Raksasa menghancurkan batu dan membalas!" }
         }
       ]
     },
@@ -170,38 +170,38 @@
       "artworkRes": "node_ratu_kabut",
       "introText": "Sosok ratu berkerudung asap melayang di atas kolam hitam. \"Tak ada fajar yang bisa menembus kabutku.\"",
       "enemyName": "Ratu Kabut Abadi",
-      "enemyMaxHp": 32,
-      "enemyBaseDamage": 5,
+      "enemyMaxHp": 60,
+      "enemyBaseDamage": 7,
       "xpReward": 120,
       "enemyIntents": [
-        { "title": "Bisikan Racun Abadi", "damage": 6, "isHeavy": true, "statusToApply": "RACUN" },
-        { "title": "Cermin Ilusi", "damage": 5, "isHeavy": false, "statusToApply": "BUTA" },
-        { "title": "Jerat Kabut Dingin", "damage": 6, "isHeavy": true, "statusToApply": "LUMPUH" }
+        { "title": "Bisikan Racun Abadi", "damage": 7, "isHeavy": true, "statusToApply": "RACUN" },
+        { "title": "Cermin Ilusi", "damage": 6, "isHeavy": false, "statusToApply": "BUTA" },
+        { "title": "Jerat Kabut Dingin", "damage": 7, "isHeavy": true, "statusToApply": "LUMPUH" }
       ],
       "actions": [
         {
           "id": "ch4_b2_crd",
           "label": "Pecahkan cermin ilusi & serang wujud aslinya",
           "stat": "CRD",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Bayangan palsu pecah seperti kaca!" },
-          "onFail": { "damagePlayer": 5, "addPlayerStatus": "RACUN", "narrativeText": "Kabut racun menyusup ke paru-paru!" }
+          "onFail": { "damagePlayer": 8, "addPlayerStatus": "RACUN", "narrativeText": "Kabut racun menyusup ke paru-paru!" }
         },
         {
           "id": "ch4_b2_wbw",
           "label": "Patahkan mantra ketakutannya dengan wibawa",
           "stat": "WBW",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "LEMAH", "healPlayer": 3, "narrativeText": "Suaramu membuyarkan kabutnya!" },
-          "onFail": { "damagePlayer": 5, "narrativeText": "Kutukan dingin merambat di dadamu!" }
+          "onFail": { "damagePlayer": 8, "narrativeText": "Kutukan dingin merambat di dadamu!" }
         },
         {
           "id": "ch4_b2_klc",
           "label": "Terobos kabut dengan serangan cepat",
           "stat": "KLC",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "BUTA", "narrativeText": "Kilatan senjatamu menyilaukan matanya!" },
-          "onFail": { "damagePlayer": 4, "narrativeText": "Tebasanmu hanya mengenai asap kosong!" }
+          "onFail": { "damagePlayer": 7, "narrativeText": "Tebasanmu hanya mengenai asap kosong!" }
         }
       ]
     },
@@ -214,38 +214,38 @@
       "artworkRes": "node_panglima_besi",
       "introText": "Panglima berzirah mahkota hitam menancapkan tombak ke tanah. \"Tunduk pada besi, atau hancur di bawahnya!\"",
       "enemyName": "Panglima Besi Terkutuk",
-      "enemyMaxHp": 36,
-      "enemyBaseDamage": 6,
+      "enemyMaxHp": 66,
+      "enemyBaseDamage": 8,
       "xpReward": 120,
       "enemyIntents": [
-        { "title": "Tusukan Tombak Hitam", "damage": 6, "isHeavy": false, "statusToApply": "RETAK" },
-        { "title": "Komando Baja Murka", "damage": 7, "isHeavy": true, "statusToApply": "LEMAH" },
-        { "title": "Gelombang Rantai", "damage": 6, "isHeavy": true, "statusToApply": "LUMPUH" }
+        { "title": "Tusukan Tombak Hitam", "damage": 7, "isHeavy": false, "statusToApply": "RETAK" },
+        { "title": "Komando Baja Murka", "damage": 8, "isHeavy": true, "statusToApply": "LEMAH" },
+        { "title": "Gelombang Rantai", "damage": 7, "isHeavy": true, "statusToApply": "LUMPUH" }
       ],
       "actions": [
         {
           "id": "ch4_b3_tng",
           "label": "Adu kekuatan mematahkan tombaknya",
           "stat": "TNG",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Besi beradu baja memercikkan api!" },
-          "onFail": { "damagePlayer": 5, "addPlayerStatus": "RETAK", "narrativeText": "Pertahananmu retak oleh hentaman tombak!" }
+          "onFail": { "damagePlayer": 8, "addPlayerStatus": "RETAK", "narrativeText": "Pertahananmu retak oleh hentaman tombak!" }
         },
         {
           "id": "ch4_b3_crd",
           "label": "Bongkar celah kunci zirah terkutuknya",
           "stat": "CRD",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "LEMAH", "narrativeText": "Segel zirahnya terbuka satu per satu!" },
-          "onFail": { "damagePlayer": 5, "narrativeText": "Rantai besi menghantam balik!" }
+          "onFail": { "damagePlayer": 8, "narrativeText": "Rantai besi menghantam balik!" }
         },
         {
           "id": "ch4_b3_wbw",
           "label": "Tantang kehormatan lamanya hingga ia ragu",
           "stat": "WBW",
-          "dc": 14,
+          "dc": 15,
           "onSuccess": { "damageEnemy": 6, "addPlayerStatus": "TERLINDUNGI", "addEnemyStatus": "BUTA", "narrativeText": "Sisa nuraninya sempat menahan ayunan tombak!" },
-          "onFail": { "damagePlayer": 5, "narrativeText": "Kutukan besi menutup seluruh nuraninya!" }
+          "onFail": { "damagePlayer": 8, "narrativeText": "Kutukan besi menutup seluruh nuraninya!" }
         }
       ]
     }

@@ -117,8 +117,8 @@
       "artworkRes": "node_monster_rawa",
       "introText": "Air mendidih! Makhluk bertanduk lumut bangkit dengan taring meneteskan racun hijau berpendar.",
       "enemyName": "Penghisap Kabut",
-      "enemyMaxHp": 22,
-      "enemyBaseDamage": 5,
+      "enemyMaxHp": 32,
+      "enemyBaseDamage": 6,
       "xpReward": 75,
       "nextNodeId": "ch2_n4_kemah",
       "enemyIntents": [

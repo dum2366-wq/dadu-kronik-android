@@ -43,13 +43,14 @@ class GalleryActivity : AppCompatActivity() {
         val gallery = RunPersistence.loadGallery(this)
         val dp = resources.displayMetrics.density
 
+        binding.btnOpenCodex.setOnClickListener { CodexBottomSheet.show(this, repo, gallery) }
         binding.btnCloseGallery.setOnClickListener { finish() }
 
         binding.tvGalleryStats.text = buildString {
-            append("Ending Terbuka: ${gallery.unlockedEndings.size}/${repo.mainEndings.size}\n")
-            append("Relik Ditemukan: ${gallery.discoveredRelics.size}/${repo.relics.size} • Item: ${gallery.discoveredItems.size}/${repo.items.size}\n")
-            append("Epilog Teman: ${gallery.unlockedCompanionEpilogues.size}/${repo.companions.size} • Total Nat 20: ${gallery.totalCrits}\n")
-            append("Musuh Dikalahkan: ${gallery.totalEnemiesDefeated} • Skor Harian Terbaik: ")
+            append("Ending Terbuka: ${gallery.unlockedEndings.size}/${repo.mainEndings.size} • Sumpah Tertinggi: ${gallery.highestOathCount}/5\n")
+            append("Relik: ${gallery.discoveredRelics.size}/${repo.relics.size} • Item: ${gallery.discoveredItems.size}/${repo.items.size} • Nat 20: ${gallery.totalCrits}\n")
+            append("Boss Rush Selesai: ${gallery.bossRushClears} (Tercepat: ${if (gallery.bossRushBestTurns > 0) "${gallery.bossRushBestTurns} giliran" else "—"})\n")
+            append("Musuh Kalah: ${gallery.totalEnemiesDefeated} • Skor Harian: ")
             append(if (gallery.dailyBestScore > 0) "${gallery.dailyBestScore} (${gallery.dailyBestDate})" else "—")
         }
 

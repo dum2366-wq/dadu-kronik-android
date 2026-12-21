@@ -84,6 +84,29 @@
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/etFreeQuota" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Kuota Aksi Bebas (1–20)" android:inputType="number" android:textColor="@color/text_parchment" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swLargeText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ukuran Teks Narasi: Besar (1.18×)"
+            android:textColor="@color/text_parchment" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ritme Animasi (Pacing)" android:textColor="@color/text_parchment" android:textSize="12sp" />
+        <RadioGroup android:id="@+id/rgPacing" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <RadioButton android:id="@+id/rbPacingSantai" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Santai" android:textColor="@color/text_parchment" android:textSize="11.5sp" />
+            <RadioButton android:id="@+id/rbPacingNormal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Normal" android:textColor="@color/text_parchment" android:textSize="11.5sp" />
+            <RadioButton android:id="@+id/rbPacingCepat" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Cepat" android:textColor="@color/text_parchment" android:textSize="11.5sp" />
+        </RadioGroup>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="serif" android:text="Skin Dadu d20 &amp; Bingkai" android:textColor="@color/gold_bright" android:textSize="13.5sp" android:textStyle="bold" />
+        <com.example.dadukronik.ui.D20DiceView android:id="@+id/previewDiceSkin" android:layout_width="64dp" android:layout_height="64dp" android:layout_gravity="center_horizontal" android:layout_marginTop="4dp" />
+        <LinearLayout android:id="@+id/llSkinChoices" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="vertical" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnExportBackup" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="Ekspor Save" android:textAllCaps="false" android:textColor="@color/gold_bright" android:textSize="11sp" app:strokeColor="@color/gold_dim" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnImportBackup" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="38dp" android:layout_marginStart="8dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="Impor Save" android:textAllCaps="false" android:textColor="@color/accent_amber" android:textSize="11sp" app:strokeColor="@color/gold_dim" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

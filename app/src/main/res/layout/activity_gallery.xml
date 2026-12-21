@@ -28,6 +28,18 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenCodex"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Codex"
+                android:textAllCaps="false"
+                android:textColor="@color/gold_bright" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCloseGallery"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"

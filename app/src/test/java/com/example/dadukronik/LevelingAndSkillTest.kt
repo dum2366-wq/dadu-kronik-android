@@ -28,8 +28,8 @@ class LevelingAndSkillTest {
         assertEquals(1, state.level)
         assertEquals(1, engine.getUnlockedSkills(state).size)
 
-        // Grant enough XP to reach Lv 8
-        state = engine.grantXp(state, 550)
+        // Grant enough XP to reach Lv 8 (tuned xpCurve max = 640)
+        state = engine.grantXp(state, 700)
         assertEquals(8, state.level)
         assertTrue(state.passiveUpgraded)
         assertEquals(4, engine.getUnlockedSkills(state).size)

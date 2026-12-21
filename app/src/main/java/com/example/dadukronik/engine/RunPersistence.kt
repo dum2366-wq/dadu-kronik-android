@@ -17,12 +17,14 @@ import org.json.JSONObject
 object RunPersistence {
     private const val PREFS_NAME = "dadu_kronik_prefs"
     private const val KEY_GAME_STATE = "saved_game_state_v1"
+    private const val KEY_BOSS_RUSH = "boss_rush_save"
+    private const val KEY_CHECKPOINT = "chapter_checkpoint_v3"
     private const val KEY_AI_SETTINGS = "saved_ai_settings_v1"
     private const val KEY_GALLERY = "saved_gallery_v2"
 
     fun toJson(state: GameState): String {
         val o = JSONObject()
-        o.put("saveVersion", 2)
+        o.put("saveVersion", 3)
         o.put("roleId", state.roleId)
         o.put("currentNodeId", state.currentNodeId)
         o.put("visitedNodeIds", JSONArray(state.visitedNodeIds))
@@ -44,15 +46,18 @@ object RunPersistence {
         o.put("companions", JSONArray().apply {
             state.companions.forEach {
                 put(JSONObject().apply {
-                    put("id", it.id)
-                    put("loyalty", it.loyalty)
-                    put("cd", it.assistCooldownLeft)
+                    put("id", it.id); put("loyalty", it.loyalty); put("cd", it.assistCooldownLeft)
                 })
             }
         })
         o.put("formerCompanions", JSONObject().apply { state.formerCompanions.forEach { (k, v) -> put(k, v) } })
         o.put("worldFlags", JSONArray(state.worldFlags.toList()))
         o.put("factionScores", JSONObject().apply { state.factionScores.forEach { (k, v) -> put(k, v) } })
+        o.put("activeCurses", JSONArray(state.activeCurses.toList()))
+        o.put("isBossRush", state.isBossRush)
+        o.put("bossRushStep", state.bossRushStep)
+        o.put("chattedInNodes", JSONArray(state.chattedInNodes.toList()))
+        o.put("chapterCheckpointUsed", state.chapterCheckpointUsed)
         o.put("playerStatuses", statusesToJson(state.playerStatuses))
         o.put("enemyName", state.enemyName ?: JSONObject.NULL)
         o.put("enemyHp", state.enemyHp)
@@ -68,6 +73,8 @@ object RunPersistence {
         o.put("freeActionsMax", state.freeActionsMax)
         o.put("dailySeed", state.dailySeed ?: JSONObject.NULL)
         o.put("memoryBullets", JSONArray(state.memoryBullets))
+        o.put("combatLog", JSONArray(state.combatLog.takeLast(20)))
+        o.put("lastChroniclerLine", state.lastChroniclerLine)
         o.put("lastNarrative", state.lastNarrative)
         o.put("phase", state.phase.name)
         o.put("turnsTaken", state.turnsTaken)
@@ -80,21 +87,14 @@ object RunPersistence {
         return try {
             val o = JSONObject(json)
             val saveVer = o.optInt("saveVersion", 1)
-            val roleId = if (saveVer >= 2) {
-                o.optString("roleId", "pejuang")
-            } else {
-                o.optString("characterClass", "pejuang").lowercase()
-            }
+            val roleId = if (saveVer >= 2) o.optString("roleId", "pejuang") else o.optString("characterClass", "pejuang").lowercase()
             val rawNodeId = o.optString("currentNodeId", "ch1_n1_gerbang")
             val migratedNodeId = if (saveVer < 2) migrateV1NodeId(rawNodeId) else rawNodeId
 
             val bonusStats = mutableMapOf<StatType, Int>()
             o.optJSONObject("bonusStats")?.let { bs ->
                 val keys = bs.keys()
-                while (keys.hasNext()) {
-                    val k = keys.next()
-                    StatType.fromCode(k)?.let { bonusStats[it] = bs.optInt(k, 0) }
-                }
+                while (keys.hasNext()) { val k = keys.next(); StatType.fromCode(k)?.let { bonusStats[it] = bs.optInt(k, 0) } }
             }
             val cooldowns = mutableMapOf<String, Int>()
             o.optJSONObject("skillCooldowns")?.let { sc ->
@@ -119,12 +119,10 @@ object RunPersistence {
                 }
             }
             val pendingLevels = mutableListOf<Int>()
-            o.optJSONArray("pendingLevelUps")?.let { pa ->
-                for (i in 0 until pa.length()) pendingLevels.add(pa.getInt(i))
-            }
+            o.optJSONArray("pendingLevelUps")?.let { pa -> for (i in 0 until pa.length()) pendingLevels.add(pa.getInt(i)) }
 
             GameState(
-                saveVersion = 2,
+                saveVersion = 3,
                 roleId = roleId,
                 currentNodeId = migratedNodeId,
                 visitedNodeIds = jsonArrayToList(o.optJSONArray("visitedNodeIds")).map { if (saveVer < 2) migrateV1NodeId(it) else it },
@@ -147,6 +145,11 @@ object RunPersistence {
                 formerCompanions = former,
                 worldFlags = jsonArrayToList(o.optJSONArray("worldFlags")).toSet(),
                 factionScores = factions,
+                activeCurses = jsonArrayToList(o.optJSONArray("activeCurses")).toSet(),
+                isBossRush = o.optBoolean("isBossRush", false),
+                bossRushStep = o.optInt("bossRushStep", 0),
+                chattedInNodes = jsonArrayToList(o.optJSONArray("chattedInNodes")).toSet(),
+                chapterCheckpointUsed = o.optBoolean("chapterCheckpointUsed", false),
                 playerStatuses = jsonToStatuses(o.optJSONArray("playerStatuses")),
                 enemyName = if (o.isNull("enemyName")) null else o.optString("enemyName").takeIf { it.isNotBlank() },
                 enemyHp = o.optInt("enemyHp", 0),
@@ -162,6 +165,8 @@ object RunPersistence {
                 freeActionsMax = o.optInt("freeActionsMax", 5),
                 dailySeed = if (o.isNull("dailySeed")) null else o.optString("dailySeed").takeIf { it.isNotBlank() },
                 memoryBullets = jsonArrayToList(o.optJSONArray("memoryBullets")),
+                combatLog = jsonArrayToList(o.optJSONArray("combatLog")),
+                lastChroniclerLine = o.optString("lastChroniclerLine", ""),
                 lastNarrative = o.optString("lastNarrative", ""),
                 lastOutcome = null,
                 phase = GamePhase.entries.firstOrNull { it.name == o.optString("phase") } ?: GamePhase.ACTIVE,
@@ -187,20 +192,27 @@ object RunPersistence {
     }
 
     fun saveGame(context: Context, state: GameState) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_GAME_STATE, toJson(state)).apply()
+        val key = if (state.isBossRush) KEY_BOSS_RUSH else KEY_GAME_STATE
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(key, toJson(state)).apply()
     }
 
-    fun loadGame(context: Context): GameState? {
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_GAME_STATE, null) ?: return null
-        return fromJson(raw)
+    fun loadGame(context: Context): GameState? =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_GAME_STATE, null)?.let(::fromJson)
+
+    fun loadBossRush(context: Context): GameState? =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_BOSS_RUSH, null)?.let(::fromJson)
+
+    fun clearBossRush(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().remove(KEY_BOSS_RUSH).apply()
     }
 
-    fun clearGame(context: Context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().remove(KEY_GAME_STATE).apply()
+    fun saveCheckpoint(context: Context, state: GameState) {
+        if (state.isBossRush || state.activeCurses.isNotEmpty() || !state.dailySeed.isNullOrBlank()) return
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_CHECKPOINT, toJson(state)).apply()
     }
+
+    fun loadCheckpoint(context: Context): GameState? =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_CHECKPOINT, null)?.let(::fromJson)
 
     fun saveSettings(context: Context, settings: AiSettings) {
         val o = JSONObject().apply {
@@ -216,17 +228,19 @@ object RunPersistence {
             put("sfxVolume", settings.sfxVolume.toDouble())
             put("bgmVolume", settings.bgmVolume.toDouble())
             put("qaUnlockAllRoles", settings.qaUnlockAllRoles)
+            put("selectedDiceSkin", settings.selectedDiceSkin)
+            put("selectedFrameTheme", settings.selectedFrameTheme)
+            put("largeText", settings.largeText)
+            put("pacingId", settings.pacingId)
+            put("tutorialSeen", settings.tutorialSeen)
         }
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_AI_SETTINGS, o.toString()).apply()
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_AI_SETTINGS, o.toString()).apply()
     }
 
     fun loadSettings(context: Context): AiSettings {
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_AI_SETTINGS, null) ?: return AiSettings()
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_AI_SETTINGS, null) ?: return AiSettings()
         return try {
             val o = JSONObject(raw)
-            val legacyMuted = o.optBoolean("muted", false)
             AiSettings(
                 mode = AiMode.fromId(o.optString("mode", AiMode.OFFLINE.id)),
                 geminiApiKey = o.optString("geminiApiKey", ""),
@@ -235,11 +249,16 @@ object RunPersistence {
                 proxyBearerToken = o.optString("proxyBearerToken", ""),
                 useAiNarrator = o.optBoolean("useAiNarrator", false),
                 freeActionQuota = o.optInt("freeActionQuota", 5).coerceIn(1, 20),
-                mutedSfx = o.optBoolean("mutedSfx", legacyMuted),
+                mutedSfx = o.optBoolean("mutedSfx", o.optBoolean("muted", false)),
                 mutedBgm = o.optBoolean("mutedBgm", false),
                 sfxVolume = o.optDouble("sfxVolume", 0.85).toFloat().coerceIn(0f, 1f),
                 bgmVolume = o.optDouble("bgmVolume", 0.55).toFloat().coerceIn(0f, 1f),
-                qaUnlockAllRoles = o.optBoolean("qaUnlockAllRoles", false)
+                qaUnlockAllRoles = o.optBoolean("qaUnlockAllRoles", false),
+                selectedDiceSkin = o.optString("selectedDiceSkin", "klasik_emas"),
+                selectedFrameTheme = o.optString("selectedFrameTheme", "perkamen_gelap"),
+                largeText = o.optBoolean("largeText", false),
+                pacingId = o.optString("pacingId", "normal"),
+                tutorialSeen = o.optBoolean("tutorialSeen", false)
             )
         } catch (_: Exception) {
             AiSettings()
@@ -253,22 +272,22 @@ object RunPersistence {
         o.put("discoveredRelics", JSONArray(g.discoveredRelics.toList()))
         o.put("discoveredItems", JSONArray(g.discoveredItems.toList()))
         o.put("unlockedCompanionEpilogues", JSONArray(g.unlockedCompanionEpilogues.toList()))
+        o.put("bestiaryWins", JSONObject().apply { g.bestiaryWins.forEach { (k, v) -> put(k, v) } })
+        o.put("bestiaryLosses", JSONObject().apply { g.bestiaryLosses.forEach { (k, v) -> put(k, v) } })
         o.put("totalCrits", g.totalCrits)
         o.put("totalEnemiesDefeated", g.totalEnemiesDefeated)
         o.put("quietChapter2Clear", g.quietChapter2Clear)
+        o.put("highestOathCount", g.highestOathCount)
+        o.put("bossRushClears", g.bossRushClears)
+        o.put("bossRushBestTurns", g.bossRushBestTurns)
         o.put("dailyBestDate", g.dailyBestDate)
         o.put("dailyBestScore", g.dailyBestScore)
         o.put("history", JSONArray().apply {
             g.history.take(20).forEach { h ->
                 put(JSONObject().apply {
-                    put("ts", h.timestampMs)
-                    put("roleId", h.roleId)
-                    put("endingId", h.endingId)
-                    put("endingTitle", h.endingTitle)
-                    put("level", h.level)
-                    put("score", h.score)
-                    put("isVictory", h.isVictory)
-                    put("isDaily", h.isDaily)
+                    put("ts", h.timestampMs); put("roleId", h.roleId); put("endingId", h.endingId)
+                    put("endingTitle", h.endingTitle); put("level", h.level); put("score", h.score)
+                    put("isVictory", h.isVictory); put("isDaily", h.isDaily)
                 })
             }
         })
@@ -278,38 +297,35 @@ object RunPersistence {
     fun galleryFromJson(raw: String): GalleryProgress {
         return try {
             val o = JSONObject(raw)
-            val wins = mutableMapOf<String, Int>()
-            o.optJSONObject("roleWins")?.let { rw ->
-                val keys = rw.keys()
-                while (keys.hasNext()) { val k = keys.next(); wins[k] = rw.optInt(k, 0) }
+            fun readIntMap(key: String): Map<String, Int> {
+                val map = mutableMapOf<String, Int>()
+                o.optJSONObject(key)?.let { mo ->
+                    val keys = mo.keys()
+                    while (keys.hasNext()) { val k = keys.next(); map[k] = mo.optInt(k, 0) }
+                }
+                return map
             }
             val hist = mutableListOf<RunHistoryEntry>()
             o.optJSONArray("history")?.let { ha ->
                 for (i in 0 until ha.length()) {
                     val h = ha.optJSONObject(i) ?: continue
-                    hist.add(
-                        RunHistoryEntry(
-                            timestampMs = h.optLong("ts", 0L),
-                            roleId = h.optString("roleId", "pejuang"),
-                            endingId = h.optString("endingId", ""),
-                            endingTitle = h.optString("endingTitle", ""),
-                            level = h.optInt("level", 1),
-                            score = h.optInt("score", 0),
-                            isVictory = h.optBoolean("isVictory", false),
-                            isDaily = h.optBoolean("isDaily", false)
-                        )
-                    )
+                    hist.add(RunHistoryEntry(h.optLong("ts", 0L), h.optString("roleId", "pejuang"), h.optString("endingId", ""), h.optString("endingTitle", ""), h.optInt("level", 1), h.optInt("score", 0), h.optBoolean("isVictory", false), h.optBoolean("isDaily", false)))
                 }
             }
             GalleryProgress(
                 unlockedEndings = jsonArrayToList(o.optJSONArray("unlockedEndings")).toSet(),
-                roleWins = wins,
+                roleWins = readIntMap("roleWins"),
                 discoveredRelics = jsonArrayToList(o.optJSONArray("discoveredRelics")).toSet(),
                 discoveredItems = jsonArrayToList(o.optJSONArray("discoveredItems")).toSet(),
                 unlockedCompanionEpilogues = jsonArrayToList(o.optJSONArray("unlockedCompanionEpilogues")).toSet(),
+                bestiaryWins = readIntMap("bestiaryWins"),
+                bestiaryLosses = readIntMap("bestiaryLosses"),
                 totalCrits = o.optInt("totalCrits", 0),
                 totalEnemiesDefeated = o.optInt("totalEnemiesDefeated", 0),
                 quietChapter2Clear = o.optBoolean("quietChapter2Clear", false),
+                highestOathCount = o.optInt("highestOathCount", 0),
+                bossRushClears = o.optInt("bossRushClears", 0),
+                bossRushBestTurns = o.optInt("bossRushBestTurns", 0),
                 dailyBestDate = o.optString("dailyBestDate", ""),
                 dailyBestScore = o.optInt("dailyBestScore", 0),
                 history = hist
@@ -319,15 +335,11 @@ object RunPersistence {
         }
     }
 
-    fun loadGallery(context: Context): GalleryProgress {
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_GALLERY, null) ?: return GalleryProgress()
-        return galleryFromJson(raw)
-    }
+    fun loadGallery(context: Context): GalleryProgress =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_GALLERY, null)?.let(::galleryFromJson) ?: GalleryProgress()
 
     fun saveGallery(context: Context, gallery: GalleryProgress) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_GALLERY, galleryToJson(gallery)).apply()
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_GALLERY, galleryToJson(gallery)).apply()
     }
 
     private fun statusesToJson(list: List<StatusEffect>): JSONArray = JSONArray().apply {

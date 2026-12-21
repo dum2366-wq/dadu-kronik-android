@@ -247,21 +247,53 @@
             </LinearLayout>
         </FrameLayout>
 
+        <!-- SANG PENUTUR KRONIK (GM STRIP) -->
+        <LinearLayout
+            android:id="@+id/llChroniclerStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_panel_subtle"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Penutur Kronik"
+                android:src="@drawable/ic_gm_chronicler" />
+
+            <TextView
+                android:id="@+id/tvChroniclerLine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/gold_bright"
+                android:textSize="10.5sp"
+                android:textStyle="italic" />
+        </LinearLayout>
+
         <!-- MIDDLE-BOTTOM NARRATION & D20 -->
         <LinearLayout
             android:id="@+id/llDiceAndNarrative"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="5dp"
             android:layout_weight="24"
             android:background="@drawable/bg_panel_subtle"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="9dp">
+            android:padding="8dp">
 
             <com.example.dadukronik.ui.D20DiceView
                 android:id="@+id/d20DiceView"
-                android:layout_width="64dp"
+                android:layout_width="78dp"
                 android:layout_height="64dp" />
 
             <LinearLayout

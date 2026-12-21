@@ -145,8 +145,8 @@
       "artworkRes": "node_penjaga_makam",
       "introText": "Kapten berzirah tebal menghunus pedang raksasa. \"Tak ada yang melewati tangga kawah sebelum mematahkan perisaiku!\"",
       "enemyName": "Kapten Penjaga",
-      "enemyMaxHp": 26,
-      "enemyBaseDamage": 5,
+      "enemyMaxHp": 38,
+      "enemyBaseDamage": 6,
       "xpReward": 85,
       "nextNodeId": "ch3_n5_tangga",
       "enemyIntents": [

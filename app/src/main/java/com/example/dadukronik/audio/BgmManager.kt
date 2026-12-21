@@ -100,8 +100,8 @@ object BgmManager {
         activePlayer = newPlayer
         currentTrackName = trackName
 
-        val steps = 18
-        val stepDelayMs = 50L // ~900ms crossfade
+        val steps = 26
+        val stepDelayMs = 50L // ~1300ms crossfade
         var step = 0
         val runnable = object : Runnable {
             override fun run() {
