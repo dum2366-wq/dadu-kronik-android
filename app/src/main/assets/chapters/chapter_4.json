@@ -1,0 +1,253 @@
+{
+  "chapter": 4,
+  "title": "Bab 4 — Kawah Mahkota Abu",
+  "bgmTrack": "bgm_boss_final",
+  "nodes": [
+    {
+      "id": "ch4_n1_camp",
+      "chapter": 4,
+      "stepIndex": 1,
+      "title": "Perkemahan Terakhir",
+      "type": "CAMP",
+      "artworkRes": "node_kemah_pengembara",
+      "introText": "Api kecil bertahan di tepi kawah vulkanik. Ini kesempatan terakhir untuk menyembuhkan luka, menempa perlengkapan, dan menentukan sumpah akhirmu.",
+      "nextNodeId": "ch4_n2_kesetiaan",
+      "actions": [
+        {
+          "id": "ch4_sumpah_cahaya",
+          "label": "Berikrar mematahkan Mahkota demi fajar (+8 HP)",
+          "onSuccess": { "healPlayer": 8, "focusDelta": 2, "xpGain": 40, "addFlag": "sumpah_cahaya", "factionDeltas": { "skor_cahaya": 2 }, "loyaltyAllDelta": 1, "nextNodeId": "ch4_n2_kesetiaan", "narrativeText": "Cahaya harapan menyala di mata teman-temanmu (+8 HP, +2 Fokus, +1 Loyalitas)." }
+        },
+        {
+          "id": "ch4_sumpah_bara",
+          "label": "Serap kekuatan abu (+2 Dmg permanen, -2 HP)",
+          "hpCost": 2,
+          "onSuccess": { "damageBuffBonus": 2, "focusDelta": 1, "xpGain": 40, "addFlag": "sumpah_bara", "factionDeltas": { "skor_bara": 2 }, "nextNodeId": "ch4_n2_kesetiaan", "narrativeText": "Api kawah mengalir di nadimu (+2 Dmg permanen, +40 XP)." }
+        },
+        {
+          "id": "ch4_sumpah_seimbang",
+          "label": "Pulih penuh (+10 HP) & siapkan perbekalan",
+          "onSuccess": { "healPlayer": 10, "focusDelta": 1, "xpGain": 35, "grantItemId": "eliksir_murni", "nextNodeId": "ch4_n2_kesetiaan", "narrativeText": "Eliksir Murni siap dipakai menghadapi Bos Final (+10 HP, +35 XP)." }
+        }
+      ]
+    },
+    {
+      "id": "ch4_n2_kesetiaan",
+      "chapter": 4,
+      "stepIndex": 2,
+      "title": "Ujian Kesetiaan Teman",
+      "type": "EVENT",
+      "artworkRes": "node_kawah_mahkota",
+      "introText": "Bisikan Mahkota Abu menggoda teman-temanmu dengan janji kekuasaan. Ikatan selama perjalanan diuji sekarang.",
+      "nextNodeId": "ch4_n3_gerbang_dalam",
+      "actions": [
+        {
+          "id": "ch4_teguhkan_teman",
+          "label": "Kuatkan hati tim dengan kenangan perjalanan",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch4_n3_gerbang_dalam", "xpGain": 50, "loyaltyAllDelta": 1, "addPlayerStatus": "TERLINDUNGI", "narrativeText": "Tak ada yang goyah! Loyalitas seluruh teman meningkat (+1)." },
+          "onFail": { "nextNodeId": "ch4_n3_gerbang_dalam", "xpGain": 25, "loyaltyAllDelta": -1, "narrativeText": "Bisikan mahkota menanam keraguan di antara kalian (-1 Loyalitas)." }
+        },
+        {
+          "id": "ch4_pecah_bisikan",
+          "label": "Pecahkan ilusi mantra bisikan kawah",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch4_n3_gerbang_dalam", "xpGain": 50, "focusDelta": 1, "addFlag": "ilusi_terpecah", "narrativeText": "Kabut penyesat buyar seketika (+50 XP, +1 Fokus)." },
+          "onFail": { "nextNodeId": "ch4_n3_gerbang_dalam", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Tekanan batin menggores pikiran (-2 HP)." }
+        },
+        {
+          "id": "ch4_maju_paksa",
+          "label": "Abaikan suara & dorong gerbang dalam",
+          "onSuccess": { "nextNodeId": "ch4_n3_gerbang_dalam", "xpGain": 30, "addPlayerStatus": "BENTENG", "narrativeText": "Langkahmu berat namun tak terhenti menuju Gerbang Dalam." }
+        }
+      ]
+    },
+    {
+      "id": "ch4_n3_gerbang_dalam",
+      "chapter": 4,
+      "stepIndex": 3,
+      "title": "Gerbang Dalam Mahkota",
+      "type": "EVENT",
+      "artworkRes": "node_kawah_mahkota",
+      "introText": "Tiga altar penjaga menyala mengelilingi tahta kawah. Satu jalur membawa ke lawan terkuat sesuai takdir pilihanmu.",
+      "nextNodeId": "ch4_n4_segel",
+      "actions": [
+        {
+          "id": "ch4_segel_bara",
+          "label": "Buka segel Bara — Tantang Raksasa Mahkota Bara",
+          "onSuccess": { "xpGain": 35, "addFlag": "bos_bara", "nextNodeId": "ch4_n4_segel", "narrativeText": "Lava meledak membuka arena Raksasa Mahkota Bara!" }
+        },
+        {
+          "id": "ch4_segel_kabut",
+          "label": "Buka segel Kabut — Tantang Ratu Kabut Abadi",
+          "onSuccess": { "xpGain": 35, "addFlag": "bos_kabut", "nextNodeId": "ch4_n4_segel", "narrativeText": "Kabut perak turun memanggil Ratu Kabut Abadi!" }
+        },
+        {
+          "id": "ch4_segel_besi",
+          "label": "Buka segel Besi — Tantang Panglima Besi Terkutuk",
+          "onSuccess": { "xpGain": 35, "addFlag": "bos_besi", "nextNodeId": "ch4_n4_segel", "narrativeText": "Gemuruh rantai besi membangunkan Panglima Besi Terkutuk!" }
+        }
+      ]
+    },
+    {
+      "id": "ch4_n4_segel",
+      "chapter": 4,
+      "stepIndex": 4,
+      "title": "Persiapan Segel Terakhir",
+      "type": "EVENT",
+      "artworkRes": "node_altar_bara",
+      "introText": "Sesaat sebelum penjaga terakhir bangkit, pilih fokus seranganmu dan masuki arena final.",
+      "actions": [
+        {
+          "id": "ch4_lawan_bara",
+          "label": "Masuk Arena: Raksasa Mahkota Bara (Fisik & Api)",
+          "onSuccess": { "healPlayer": 3, "focusDelta": 1, "nextNodeId": "ch4_boss_bara", "narrativeText": "Raksasa Mahkota Bara mengangkat gada lavanya!" }
+        },
+        {
+          "id": "ch4_lawan_kabut",
+          "label": "Masuk Arena: Ratu Kabut Abadi (Ilusi & Racun)",
+          "onSuccess": { "healPlayer": 3, "focusDelta": 1, "nextNodeId": "ch4_boss_kabut", "narrativeText": "Ratu Kabut Abadi muncul di antara cermin asap!" }
+        },
+        {
+          "id": "ch4_lawan_besi",
+          "label": "Masuk Arena: Panglima Besi Terkutuk (Armor & Taktik)",
+          "onSuccess": { "healPlayer": 3, "focusDelta": 1, "nextNodeId": "ch4_boss_besi", "narrativeText": "Panglima Besi Terkutuk menghunus tombak terkutuk!" }
+        }
+      ]
+    },
+    {
+      "id": "ch4_boss_bara",
+      "chapter": 4,
+      "stepIndex": 5,
+      "title": "Raksasa Mahkota Bara",
+      "type": "BOSS",
+      "artworkRes": "node_raksasa_abu",
+      "introText": "Raksasa setinggi menara dengan mahkota lava mengaum mengguncang kawah! \"Siapa berani merampas api purba?!\"",
+      "enemyName": "Raksasa Mahkota Bara",
+      "enemyMaxHp": 34,
+      "enemyBaseDamage": 6,
+      "xpReward": 120,
+      "enemyIntents": [
+        { "title": "Sapuan Gada Lava", "damage": 6, "isHeavy": false },
+        { "title": "Hantaman Tanah Bara", "damage": 7, "isHeavy": true, "statusToApply": "TERBAKAR" },
+        { "title": "Auman Badai Abu", "damage": 6, "isHeavy": true, "statusToApply": "BUTA" }
+      ],
+      "actions": [
+        {
+          "id": "ch4_b1_tng",
+          "label": "Hantam retakan inti bara di dadanya",
+          "stat": "TNG",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Retakan dadanya meledak memancarkan percikan emas!" },
+          "onFail": { "damagePlayer": 5, "addPlayerStatus": "TERBAKAR", "narrativeText": "Hawa lava menyambar wajahmu!" }
+        },
+        {
+          "id": "ch4_b1_klc",
+          "label": "Hindari gada & tebas sendi lututnya",
+          "stat": "KLC",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addPlayerStatus": "TERLINDUNGI", "narrativeText": "Kamu menembus celah api dan mendaratkan tebasan!" },
+          "onFail": { "damagePlayer": 5, "narrativeText": "Guncangan tanah menggoyahkan langkahmu!" }
+        },
+        {
+          "id": "ch4_b1_crd",
+          "label": "Runtuhkan pilar batu untuk memadamkan mahkotanya",
+          "stat": "CRD",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "BUTA", "narrativeText": "Debu abu membutakan raksasa itu seketika!" },
+          "onFail": { "damagePlayer": 5, "narrativeText": "Raksasa menghancurkan batu dan membalas!" }
+        }
+      ]
+    },
+    {
+      "id": "ch4_boss_kabut",
+      "chapter": 4,
+      "stepIndex": 6,
+      "title": "Ratu Kabut Abadi",
+      "type": "BOSS",
+      "artworkRes": "node_ratu_kabut",
+      "introText": "Sosok ratu berkerudung asap melayang di atas kolam hitam. \"Tak ada fajar yang bisa menembus kabutku.\"",
+      "enemyName": "Ratu Kabut Abadi",
+      "enemyMaxHp": 32,
+      "enemyBaseDamage": 5,
+      "xpReward": 120,
+      "enemyIntents": [
+        { "title": "Bisikan Racun Abadi", "damage": 6, "isHeavy": true, "statusToApply": "RACUN" },
+        { "title": "Cermin Ilusi", "damage": 5, "isHeavy": false, "statusToApply": "BUTA" },
+        { "title": "Jerat Kabut Dingin", "damage": 6, "isHeavy": true, "statusToApply": "LUMPUH" }
+      ],
+      "actions": [
+        {
+          "id": "ch4_b2_crd",
+          "label": "Pecahkan cermin ilusi & serang wujud aslinya",
+          "stat": "CRD",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Bayangan palsu pecah seperti kaca!" },
+          "onFail": { "damagePlayer": 5, "addPlayerStatus": "RACUN", "narrativeText": "Kabut racun menyusup ke paru-paru!" }
+        },
+        {
+          "id": "ch4_b2_wbw",
+          "label": "Patahkan mantra ketakutannya dengan wibawa",
+          "stat": "WBW",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "LEMAH", "healPlayer": 3, "narrativeText": "Suaramu membuyarkan kabutnya!" },
+          "onFail": { "damagePlayer": 5, "narrativeText": "Kutukan dingin merambat di dadamu!" }
+        },
+        {
+          "id": "ch4_b2_klc",
+          "label": "Terobos kabut dengan serangan cepat",
+          "stat": "KLC",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "BUTA", "narrativeText": "Kilatan senjatamu menyilaukan matanya!" },
+          "onFail": { "damagePlayer": 4, "narrativeText": "Tebasanmu hanya mengenai asap kosong!" }
+        }
+      ]
+    },
+    {
+      "id": "ch4_boss_besi",
+      "chapter": 4,
+      "stepIndex": 7,
+      "title": "Panglima Besi Terkutuk",
+      "type": "BOSS",
+      "artworkRes": "node_panglima_besi",
+      "introText": "Panglima berzirah mahkota hitam menancapkan tombak ke tanah. \"Tunduk pada besi, atau hancur di bawahnya!\"",
+      "enemyName": "Panglima Besi Terkutuk",
+      "enemyMaxHp": 36,
+      "enemyBaseDamage": 6,
+      "xpReward": 120,
+      "enemyIntents": [
+        { "title": "Tusukan Tombak Hitam", "damage": 6, "isHeavy": false, "statusToApply": "RETAK" },
+        { "title": "Komando Baja Murka", "damage": 7, "isHeavy": true, "statusToApply": "LEMAH" },
+        { "title": "Gelombang Rantai", "damage": 6, "isHeavy": true, "statusToApply": "LUMPUH" }
+      ],
+      "actions": [
+        {
+          "id": "ch4_b3_tng",
+          "label": "Adu kekuatan mematahkan tombaknya",
+          "stat": "TNG",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Besi beradu baja memercikkan api!" },
+          "onFail": { "damagePlayer": 5, "addPlayerStatus": "RETAK", "narrativeText": "Pertahananmu retak oleh hentaman tombak!" }
+        },
+        {
+          "id": "ch4_b3_crd",
+          "label": "Bongkar celah kunci zirah terkutuknya",
+          "stat": "CRD",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "LEMAH", "narrativeText": "Segel zirahnya terbuka satu per satu!" },
+          "onFail": { "damagePlayer": 5, "narrativeText": "Rantai besi menghantam balik!" }
+        },
+        {
+          "id": "ch4_b3_wbw",
+          "label": "Tantang kehormatan lamanya hingga ia ragu",
+          "stat": "WBW",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addPlayerStatus": "TERLINDUNGI", "addEnemyStatus": "BUTA", "narrativeText": "Sisa nuraninya sempat menahan ayunan tombak!" },
+          "onFail": { "damagePlayer": 5, "narrativeText": "Kutukan besi menutup seluruh nuraninya!" }
+        }
+      ]
+    }
+  ]
+}

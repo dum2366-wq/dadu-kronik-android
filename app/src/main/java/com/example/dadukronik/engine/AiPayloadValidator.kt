@@ -15,7 +15,7 @@ object AiPayloadValidator {
     const val MIN_GOLD_DELTA = -10
     const val MAX_GOLD_DELTA = 15
 
-    fun validateAndClamp(rawJson: String, isBossNode: Boolean): FreeActionPlan? {
+    fun validateAndClamp(rawJson: String, isBossNode: Boolean, playerLevel: Int = 1): FreeActionPlan? {
         val cleaned = extractJsonObject(rawJson) ?: return null
         return try {
             val obj = JSONObject(cleaned)
@@ -43,19 +43,17 @@ object AiPayloadValidator {
             }
 
             val stat = StatType.fromCode(obj.optString("stat", "CRD")) ?: StatType.CRD
-            val rawDc = obj.optInt("dc", 12)
-            val dc = rawDc.coerceIn(MIN_DC, MAX_DC)
-
+            val dc = obj.optInt("dc", 12).coerceIn(MIN_DC, MAX_DC)
             val onSuccess = obj.optJSONObject("on_success") ?: JSONObject()
             val onFail = obj.optJSONObject("on_fail") ?: JSONObject()
 
-            val maxDmg = if (isBossNode) MAX_DAMAGE_BOSS else MAX_DAMAGE_NORMAL
+            val levelBonus = ((playerLevel - 1) / 3).coerceIn(0, 2)
+            val maxDmg = if (isBossNode) MAX_DAMAGE_BOSS + levelBonus else MAX_DAMAGE_NORMAL + levelBonus
             val dmgEnemy = onSuccess.optInt("damage_enemy", 0).coerceIn(0, maxDmg)
-            val healPlayer = onSuccess.optInt("heal_player", 0).coerceIn(0, MAX_HEAL)
+            val healPlayer = onSuccess.optInt("heal_player", 0).coerceIn(0, MAX_HEAL + levelBonus)
             val goldDelta = onSuccess.optInt("gold_delta", 0).coerceIn(MIN_GOLD_DELTA, MAX_GOLD_DELTA)
             val addEnemyStatus = StatusType.fromCode(onSuccess.optString("add_enemy_status", "NONE"))
             val addPlayerStatusSuccess = StatusType.fromCode(onSuccess.optString("add_player_status", "NONE"))
-
             val dmgPlayerFail = onFail.optInt("damage_player", 2).coerceIn(0, MAX_PLAYER_DAMAGE)
             val addPlayerStatusFail = StatusType.fromCode(onFail.optString("add_player_status", "NONE"))
 

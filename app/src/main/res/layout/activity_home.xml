@@ -9,18 +9,18 @@
     <ImageView
         android:id="@+id/ivHeroBackdrop"
         android:layout_width="0dp"
-        android:layout_height="260dp"
+        android:layout_height="240dp"
         android:alpha="0.45"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
-        android:src="@drawable/node_gerbang_hutan"
+        android:src="@drawable/node_kawah_mahkota"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <View
         android:layout_width="0dp"
-        android:layout_height="260dp"
+        android:layout_height="240dp"
         android:background="@drawable/bg_card_scrim"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -40,8 +40,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="32dp"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="24dp"
             android:paddingBottom="24dp">
 
             <LinearLayout
@@ -51,8 +51,8 @@
                 android:orientation="horizontal">
 
                 <ImageView
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:contentDescription="@string/app_name"
                     android:src="@mipmap/ic_launcher" />
 
@@ -69,24 +69,24 @@
                         android:fontFamily="serif"
                         android:text="@string/app_name"
                         android:textColor="@color/gold_bright"
-                        android:textSize="26sp"
+                        android:textSize="25sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/app_tagline"
+                        android:text="v2.0.0 • 4 Bab • 8 Role • 12 Ending"
                         android:textColor="@color/text_muted_sand"
-                        android:textSize="13sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/btnHomeSettings"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_panel_subtle"
                     android:contentDescription="@string/btn_settings"
-                    android:padding="9dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_settings" />
             </LinearLayout>
 
@@ -94,10 +94,10 @@
                 android:id="@+id/tvAiModeBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_badge_gold"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
+                android:paddingVertical="3dp"
                 android:text="Mode: Lokal Offline (0 token)"
                 android:textColor="@color/gold_bright"
                 android:textSize="11sp" />
@@ -105,55 +105,95 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinueRun"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="20dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/btn_continue_run"
                 android:textAllCaps="false"
                 android:textColor="@color/bg_obsidian"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:visibility="gone"
                 app:backgroundTint="@color/status_emerald_bright"
                 app:cornerRadius="12dp" />
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDailyRun"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Ekspedisi Harian"
+                    android:textAllCaps="false"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="@color/accent_amber" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGallery"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Galeri (0/12)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/gold_bright"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="@color/gold_antique" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvDailyBest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Skor Harian Terbaik: —"
+                android:textColor="@color/text_muted_sand"
+                android:textSize="11sp" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="14dp"
                 android:fontFamily="serif"
-                android:text="@string/title_choose_class"
+                android:text="Pilih 1 dari 8 Role Pengembara"
                 android:textColor="@color/text_parchment"
-                android:textSize="18sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:id="@+id/llClassCards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:orientation="vertical" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartNewRun"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="14dp"
                 android:text="@string/btn_start_run"
                 android:textAllCaps="false"
                 android:textColor="@color/bg_obsidian"
-                android:textSize="16sp"
+                android:textSize="15.5sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/gold_antique"
                 app:cornerRadius="12dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:gravity="center"
-                android:text="v1.0.0 • Dunia &amp; lore 100% orisinal"
-                android:textColor="@color/text_muted_sand"
-                android:textSize="11sp" />
 
         </LinearLayout>
     </ScrollView>

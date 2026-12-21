@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "xpCurve": [0, 35, 80, 140, 210, 295, 390, 500],
+  "levelRewards": [
+    { "level": 2, "hpGain": 2, "choices": [
+      { "id": "perk_hp", "label": "+4 HP Maks & pulih 4 HP", "hpBonus": 4 },
+      { "id": "perk_focus", "label": "+1 Fokus Maks & pulih 1 Fokus", "focusMaxBonus": 1 }
+    ]},
+    { "level": 3, "hpGain": 2, "unlockTier": 2 },
+    { "level": 4, "hpGain": 2, "passiveUpgrade": true },
+    { "level": 5, "hpGain": 3, "unlockSpecialization": true },
+    { "level": 6, "hpGain": 2, "choices": [
+      { "id": "perk_stat_main", "label": "+1 Stat Utama Role", "mainStatBonus": 1 },
+      { "id": "perk_dmg_relic", "label": "+1 Damage Permanen", "damageBonus": 1 }
+    ]},
+    { "level": 7, "hpGain": 3, "unlockTier": 3 },
+    { "level": 8, "hpGain": 4, "unlockUltimate": true }
+  ],
+  "skills": [
+    { "id": "pejuang_t1", "roleId": "pejuang", "tier": 1, "name": "Hantam Perisai", "stat": "TNG", "focusCost": 0, "cooldown": 2, "damage": 4, "playerStatus": "TERLINDUNGI", "enemyStatus": "RETAK", "desc": "4 dmg + Retak & Terlindungi." },
+    { "id": "pejuang_t2", "roleId": "pejuang", "tier": 2, "name": "Tebasan Benteng", "stat": "TNG", "focusCost": 1, "cooldown": 2, "damage": 6, "enemyStatus": "LEMAH", "desc": "6 dmg & melemahkan lawan." },
+    { "id": "pejuang_t3", "roleId": "pejuang", "tier": 3, "name": "Gema Baja", "stat": "TNG", "focusCost": 1, "cooldown": 3, "damage": 8, "enemyStatus": "RETAK", "playerStatus": "BENTENG", "desc": "8 dmg + Retak & Benteng." },
+    { "id": "pejuang_ult", "roleId": "pejuang", "tier": 4, "name": "Amuk Penjaga Abu", "stat": "TNG", "focusCost": 1, "cooldown": 99, "damage": 12, "enemyStatus": "RETAK", "playerStatus": "TERLINDUNGI", "isUltimate": true, "desc": "Puncak: 12 dmg + Retak & Terlindungi (1x/tarung)." },
+
+    { "id": "pemburu_t1", "roleId": "pemburu", "tier": 1, "name": "Panah Mata", "stat": "KLC", "focusCost": 0, "cooldown": 2, "damage": 3, "enemyStatus": "BUTA", "desc": "3 dmg + Buta (2 giliran)." },
+    { "id": "pemburu_t2", "roleId": "pemburu", "tier": 2, "name": "Tembakan Beruntun", "stat": "KLC", "focusCost": 1, "cooldown": 2, "damage": 6, "enemyStatus": "RETAK", "desc": "6 dmg & membuka celah Retak." },
+    { "id": "pemburu_t3", "roleId": "pemburu", "tier": 3, "name": "Jebakan Rimba", "stat": "KLC", "focusCost": 1, "cooldown": 3, "damage": 7, "enemyStatus": "LUMPUH", "desc": "7 dmg + Lumpuh." },
+    { "id": "pemburu_ult", "roleId": "pemburu", "tier": 4, "name": "Hujan Panah Bayangan", "stat": "KLC", "focusCost": 1, "cooldown": 99, "damage": 11, "enemyStatus": "BUTA", "isUltimate": true, "desc": "Puncak: 11 dmg + Buta & Retak (1x/tarung)." },
+
+    { "id": "cendekia_t1", "roleId": "cendekia", "tier": 1, "name": "Kilau Lentera", "stat": "CRD", "focusCost": 0, "cooldown": 2, "damage": 3, "enemyStatus": "BUTA", "heal": 2, "desc": "3 dmg + Buta & pulih 2 HP." },
+    { "id": "cendekia_t2", "roleId": "cendekia", "tier": 2, "name": "Rune Bara", "stat": "CRD", "focusCost": 1, "cooldown": 2, "damage": 5, "enemyStatus": "TERBAKAR", "desc": "5 dmg + Terbakar." },
+    { "id": "cendekia_t3", "roleId": "cendekia", "tier": 3, "name": "Segel Retak", "stat": "CRD", "focusCost": 1, "cooldown": 3, "damage": 7, "enemyStatus": "RETAK", "heal": 2, "desc": "7 dmg + Retak & +2 HP." },
+    { "id": "cendekia_ult", "roleId": "cendekia", "tier": 4, "name": "Cahaya Kronik Kuno", "stat": "CRD", "focusCost": 1, "cooldown": 99, "damage": 10, "heal": 5, "enemyStatus": "BUTA", "isUltimate": true, "desc": "Puncak: 10 dmg + pulih 5 HP & Buta (1x/tarung)." },
+
+    { "id": "ksatria_t1", "roleId": "ksatria_sumpah", "tier": 1, "name": "Sumpah Perisai", "stat": "WBW", "focusCost": 0, "cooldown": 2, "damage": 3, "playerStatus": "TERLINDUNGI", "desc": "3 dmg + status Terlindungi." },
+    { "id": "ksatria_t2", "roleId": "ksatria_sumpah", "tier": 2, "name": "Hukuman Besi", "stat": "TNG", "focusCost": 1, "cooldown": 2, "damage": 6, "enemyStatus": "RETAK", "desc": "6 dmg + Retak." },
+    { "id": "ksatria_t3", "roleId": "ksatria_sumpah", "tier": 3, "name": "Komando Teguh", "stat": "WBW", "focusCost": 1, "cooldown": 3, "damage": 6, "heal": 4, "playerStatus": "BENTENG", "desc": "6 dmg + pulih 4 HP & Benteng." },
+    { "id": "ksatria_ult", "roleId": "ksatria_sumpah", "tier": 4, "name": "Benteng Abadi", "stat": "WBW", "focusCost": 1, "cooldown": 99, "damage": 10, "heal": 6, "playerStatus": "TERLINDUNGI", "isUltimate": true, "desc": "Puncak: 10 dmg + pulih 6 HP & Terlindungi." },
+
+    { "id": "tabib_t1", "roleId": "tabib_rimba", "tier": 1, "name": "Ramuan Cepat", "stat": "CRD", "focusCost": 0, "cooldown": 2, "damage": 2, "heal": 4, "cleansePoison": true, "desc": "2 dmg, +4 HP & hapus Racun." },
+    { "id": "tabib_t2", "roleId": "tabib_rimba", "tier": 2, "name": "Spora Kabut", "stat": "CRD", "focusCost": 1, "cooldown": 2, "damage": 4, "enemyStatus": "RACUN", "desc": "4 dmg + Racun (3 giliran)." },
+    { "id": "tabib_t3", "roleId": "tabib_rimba", "tier": 3, "name": "Napas Rimba", "stat": "WBW", "focusCost": 1, "cooldown": 3, "damage": 4, "heal": 6, "cleansePoison": true, "playerStatus": "BENTENG", "desc": "+6 HP, hapus Racun & Benteng." },
+    { "id": "tabib_ult", "roleId": "tabib_rimba", "tier": 4, "name": "Embrio Kehidupan", "stat": "CRD", "focusCost": 1, "cooldown": 99, "damage": 8, "heal": 9, "cleansePoison": true, "isUltimate": true, "desc": "Puncak: 8 dmg + pulih 9 HP & bersih Racun." },
+
+    { "id": "bayangan_t1", "roleId": "bayangan", "tier": 1, "name": "Tusuk Celah", "stat": "KLC", "focusCost": 0, "cooldown": 2, "damage": 4, "enemyStatus": "LEMAH", "desc": "4 dmg + Lemah." },
+    { "id": "bayangan_t2", "roleId": "bayangan", "tier": 2, "name": "Bom Debu Kelam", "stat": "KLC", "focusCost": 1, "cooldown": 2, "damage": 5, "enemyStatus": "BUTA", "desc": "5 dmg + Buta." },
+    { "id": "bayangan_t3", "roleId": "bayangan", "tier": 3, "name": "Eksekusi Sunyi", "stat": "KLC", "focusCost": 1, "cooldown": 3, "damage": 8, "enemyStatus": "RETAK", "desc": "8 dmg + Retak." },
+    { "id": "bayangan_ult", "roleId": "bayangan", "tier": 4, "name": "Tarian Tanpa Nama", "stat": "KLC", "focusCost": 1, "cooldown": 99, "damage": 13, "enemyStatus": "BUTA", "isUltimate": true, "desc": "Puncak: 13 dmg + Buta (1x/tarung)." },
+
+    { "id": "pawang_t1", "roleId": "pawang_bara", "tier": 1, "name": "Percik Api", "stat": "CRD", "focusCost": 0, "cooldown": 2, "damage": 4, "enemyStatus": "TERBAKAR", "desc": "4 dmg + Terbakar." },
+    { "id": "pawang_t2", "roleId": "pawang_bara", "tier": 2, "name": "Ledakan Bara", "stat": "CRD", "focusCost": 1, "cooldown": 2, "damage": 7, "enemyStatus": "TERBAKAR", "desc": "7 dmg + Terbakar." },
+    { "id": "pawang_t3", "roleId": "pawang_bara", "tier": 3, "name": "Kobaran Kawah", "stat": "CRD", "focusCost": 1, "cooldown": 3, "damage": 9, "enemyStatus": "RETAK", "desc": "9 dmg + Retak." },
+    { "id": "pawang_ult", "roleId": "pawang_bara", "tier": 4, "name": "Amarah Mahkota Api", "stat": "CRD", "focusCost": 1, "cooldown": 99, "damage": 14, "enemyStatus": "TERBAKAR", "isUltimate": true, "desc": "Puncak: 14 dmg + Terbakar (1x/tarung)." },
+
+    { "id": "pandai_t1", "roleId": "pandai_besi", "tier": 1, "name": "Palu Retak", "stat": "TNG", "focusCost": 0, "cooldown": 2, "damage": 4, "enemyStatus": "RETAK", "desc": "4 dmg + Retak." },
+    { "id": "pandai_t2", "roleId": "pandai_besi", "tier": 2, "name": "Tempa Pelindung", "stat": "CRD", "focusCost": 1, "cooldown": 2, "damage": 4, "playerStatus": "TERLINDUNGI", "desc": "4 dmg + Terlindungi." },
+    { "id": "pandai_t3", "roleId": "pandai_besi", "tier": 3, "name": "Bara Landasan", "stat": "TNG", "focusCost": 1, "cooldown": 3, "damage": 8, "enemyStatus": "TERBAKAR", "desc": "8 dmg + Terbakar." },
+    { "id": "pandai_ult", "roleId": "pandai_besi", "tier": 4, "name": "Hantam Mahkota Baja", "stat": "TNG", "focusCost": 1, "cooldown": 99, "damage": 12, "enemyStatus": "RETAK", "playerStatus": "BENTENG", "isUltimate": true, "desc": "Puncak: 12 dmg + Retak & Benteng." }
+  ],
+  "specializations": [
+    { "id": "spec_pejuang_palu", "roleId": "pejuang", "name": "Penghancur Baja", "damageBonus": 2, "mitigationBonus": 0, "desc": "+2 damage semua serangan & fokus pecah Retak." },
+    { "id": "spec_pejuang_perisai", "roleId": "pejuang", "name": "Tembok Hidup", "damageBonus": 0, "mitigationBonus": 2, "desc": "+2 mitigasi damage saat gagal bertahan." },
+
+    { "id": "spec_pemburu_elak", "roleId": "pemburu", "name": "Penembak Jitu", "damageBonus": 2, "statBonus": "KLC", "statBonusValue": 1, "desc": "+1 KLC & +2 damage serangan." },
+    { "id": "spec_pemburu_jebak", "roleId": "pemburu", "name": "Ahli Jebakan", "damageBonus": 1, "statBonus": "CRD", "statBonusValue": 1, "desc": "+1 CRD & efek status musuh +1 giliran." },
+
+    { "id": "spec_cendekia_api", "roleId": "cendekia", "name": "Penyulut Rune", "damageBonus": 2, "statBonus": "CRD", "statBonusValue": 1, "desc": "+1 CRD & +2 damage rune/skill." },
+    { "id": "spec_cendekia_takdir", "roleId": "cendekia", "name": "Pembaca Takdir", "damageBonus": 0, "focusMaxBonus": 1, "desc": "+1 Fokus Maks & reroll makin kuat." },
+
+    { "id": "spec_ksatria_pelindung", "roleId": "ksatria_sumpah", "name": "Sumpah Perisai", "damageBonus": 0, "mitigationBonus": 2, "desc": "+2 mitigasi damage & perlindungan tim." },
+    { "id": "spec_ksatria_penghukum", "roleId": "ksatria_sumpah", "name": "Pedang Pengadilan", "damageBonus": 2, "statBonus": "WBW", "statBonusValue": 1, "desc": "+1 WBW & +2 damage serangan." },
+
+    { "id": "spec_tabib_obat", "roleId": "tabib_rimba", "name": "Penyembuh Suci", "healBonus": 2, "mitigationBonus": 1, "desc": "+2 heal semua obat/skill & +1 mitigasi." },
+    { "id": "spec_tabib_spora", "roleId": "tabib_rimba", "name": "Alkimia Racun", "damageBonus": 2, "statBonus": "CRD", "statBonusValue": 1, "desc": "+1 CRD & +2 damage terhadap target Racun." },
+
+    { "id": "spec_bayangan_racun", "roleId": "bayangan", "name": "Taring Malam", "damageBonus": 2, "statBonus": "KLC", "statBonusValue": 1, "desc": "+1 KLC & +2 damage eksekusi." },
+    { "id": "spec_bayangan_tipu", "roleId": "bayangan", "name": "Muslihat Abu", "damageBonus": 1, "statBonus": "CRD", "statBonusValue": 1, "desc": "+1 CRD & bonus serang musuh Buta." },
+
+    { "id": "spec_pawang_abu", "roleId": "pawang_bara", "name": "Jantung Vulkanik", "damageBonus": 3, "desc": "+3 damage terhadap target Terbakar." },
+    { "id": "spec_pawang_seimbang", "roleId": "pawang_bara", "name": "Penjaga Lentera Api", "damageBonus": 1, "mitigationBonus": 1, "healBonus": 1, "desc": "+1 damage, +1 mitigasi, & +1 heal." },
+
+    { "id": "spec_pandai_senjata", "roleId": "pandai_besi", "name": "Master Bilah", "damageBonus": 2, "statBonus": "TNG", "statBonusValue": 1, "desc": "+1 TNG & +2 damage senjata." },
+    { "id": "spec_pandai_zihir", "roleId": "pandai_besi", "name": "Master Zirah", "mitigationBonus": 2, "statBonus": "CRD", "statBonusValue": 1, "desc": "+1 CRD & +2 mitigasi armor." }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "chapter": 3,
+  "title": "Bab 3 — Benteng Besi Retak",
+  "bgmTrack": "bgm_benteng_besi",
+  "nodes": [
+    {
+      "id": "ch3_n1_gerbang",
+      "chapter": 3,
+      "stepIndex": 1,
+      "title": "Gerbang Pemeriksaan Benteng",
+      "type": "EVENT",
+      "artworkRes": "node_benteng_besi",
+      "introText": "Tembok baja menghitam terbelah retakan merah. Pengawal Ordo Perisai dan agen Dewan Dagang saling berebut kendali gerbang.",
+      "actions": [
+        {
+          "id": "ch3_pihak_ordo",
+          "label": "Dukung Ordo Perisai menjaga ketertiban gerbang",
+          "stat": "TNG",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n2a_ordo", "xpGain": 35, "grantRelicId": "relik_segel_ordo", "factionDeltas": { "faksi_ordo": 2 }, "narrativeText": "Ordo memberimu Segel Ordo Perisai (+35 XP, +2 Ordo)." },
+          "onFail": { "nextNodeId": "ch3_n2a_ordo", "xpGain": 20, "damagePlayer": 2, "narrativeText": "Bentrokan singkat melukaimu (-2 HP)." }
+        },
+        {
+          "id": "ch3_pihak_dagang",
+          "label": "Berdagang informasi dengan Dewan Dagang",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n2b_dagang", "xpGain": 35, "goldDelta": 10, "grantRelicId": "relik_koin_dagang", "factionDeltas": { "faksi_dagang": 2 }, "narrativeText": "Dewan menghadiahkan Koin Dagang & 10g (+35 XP, +2 Dagang)." },
+          "onFail": { "nextNodeId": "ch3_n2b_dagang", "xpGain": 20, "goldDelta": 2, "narrativeText": "Mereka pelit namun tetap membuka pintu samping (+2g)." }
+        },
+        {
+          "id": "ch3_lorong_udara",
+          "label": "Menyelinap melalui saluran pembuangan bawah",
+          "stat": "KLC",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n2b_dagang", "xpGain": 40, "focusDelta": 1, "narrativeText": "Kamu masuk langsung ke ruang sandi (+40 XP, +1 Fokus)." },
+          "onFail": { "nextNodeId": "ch3_n2a_ordo", "xpGain": 20, "damagePlayer": 3, "narrativeText": "Kisi besi jatuh menimpa bahu (-3 HP)." }
+        }
+      ]
+    },
+    {
+      "id": "ch3_n2a_ordo",
+      "chapter": 3,
+      "stepIndex": 2,
+      "title": "Ruang Senjata Ordo",
+      "type": "EVENT",
+      "artworkRes": "node_benteng_besi",
+      "introText": "Rak penuh zirah retak dan pelat baja panas. Kapten Ordo memintamu memilih persiapan sebelum duel penjaga utama.",
+      "nextNodeId": "ch3_n3_kemah",
+      "actions": [
+        {
+          "id": "ch3_ambil_pelat",
+          "label": "Ambil Pelat Baja Retak dari gudang",
+          "stat": "TNG",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch3_n3_kemah", "xpGain": 45, "grantRelicId": "relik_pelat_retak", "factionDeltas": { "faksi_ordo": 1 }, "narrativeText": "Pelat Baja Retak memperkuat seranganmu (+45 XP)." },
+          "onFail": { "nextNodeId": "ch3_n3_kemah", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Rak roboh menyerempet lengan (-2 HP)." }
+        },
+        {
+          "id": "ch3_periksa_bom",
+          "label": "Ambil Bom Bara dari peti darurat",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch3_n3_kemah", "xpGain": 45, "grantItemId": "bom_bara", "narrativeText": "Bom Bara tersimpan rapi (+45 XP)." },
+          "onFail": { "nextNodeId": "ch3_n3_kemah", "xpGain": 20, "addPlayerStatus": "TERBAKAR", "narrativeText": "Sumbu menyala tipis (status Terbakar)." }
+        },
+        {
+          "id": "ch3_sumpah_ordo",
+          "label": "Ikuti apel sumpah & pulihkan stamina",
+          "onSuccess": { "nextNodeId": "ch3_n3_kemah", "xpGain": 35, "healPlayer": 6, "addPlayerStatus": "TERLINDUNGI", "factionDeltas": { "faksi_ordo": 1, "skor_cahaya": 1 }, "narrativeText": "Tekadmu menguat (+6 HP, Terlindungi, +35 XP)." }
+        }
+      ]
+    },
+    {
+      "id": "ch3_n2b_dagang",
+      "chapter": 3,
+      "stepIndex": 2,
+      "title": "Ruang Sandi Dewan Dagang",
+      "type": "EVENT",
+      "artworkRes": "node_benteng_besi",
+      "introText": "Meja dipenuhi gulungan rahasia tentang retakan di Kawah Mahkota. Agen Dewan menawarkan kunci rahasia.",
+      "nextNodeId": "ch3_n3_kemah",
+      "actions": [
+        {
+          "id": "ch3_pecah_sandi",
+          "label": "Bongkar sandi peta Kawah Mahkota",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n3_kemah", "xpGain": 55, "grantRelicId": "relik_pecahan_mahkota", "addFlag": "tahu_rahasia_mahkota", "factionDeltas": { "skor_cahaya": 2 }, "narrativeText": "Kamu menemukan Pecahan Mahkota Fajar! (+55 XP, jalur Ending Rahasia terbuka!)" },
+          "onFail": { "nextNodeId": "ch3_n3_kemah", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Tinta beracun membakar jari (-2 HP)." }
+        },
+        {
+          "id": "ch3_nego_emas",
+          "label": "Peras kontrak emas tambahan",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n3_kemah", "xpGain": 45, "goldDelta": 12, "factionDeltas": { "faksi_dagang": 2 }, "narrativeText": "Dewan menyerahkan 12g agar kamu tutup mulut (+45 XP)." },
+          "onFail": { "nextNodeId": "ch3_n3_kemah", "xpGain": 20, "goldDelta": 3, "narrativeText": "Hanya 3g yang diberikan." }
+        },
+        {
+          "id": "ch3_salin_cepat",
+          "label": "Ambil Eliksir Murni dari lemari samping",
+          "stat": "KLC",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch3_n3_kemah", "xpGain": 40, "grantItemId": "eliksir_murni", "narrativeText": "Eliksir Murni berhasil dibawa (+40 XP)." },
+          "onFail": { "nextNodeId": "ch3_n3_kemah", "xpGain": 20, "damagePlayer": 2, "narrativeText": "Pintu lemari berderak keras (-2 HP)." }
+        }
+      ]
+    },
+    {
+      "id": "ch3_n3_kemah",
+      "chapter": 3,
+      "stepIndex": 3,
+      "title": "Kemah Benteng Besi",
+      "type": "CAMP",
+      "artworkRes": "node_kemah_pengembara",
+      "introText": "Bengkel darurat menyala hangat. Bima sang Pandai Tempa dan Nadia sang Penulis Sandi siap bergabung namun saling mencurigai.",
+      "campCompanions": ["bima", "nadia"],
+      "nextNodeId": "ch3_n4_kapten",
+      "actions": [
+        {
+          "id": "ch3_rekrut_bima",
+          "label": "Rekrut Bima (Pandai Tempa, +1 armor & Palu Bara)",
+          "onSuccess": { "healPlayer": 7, "focusDelta": 1, "xpGain": 35, "recruitCompanionId": "bima", "factionDeltas": { "faksi_ordo": 1 }, "nextNodeId": "ch3_n4_kapten", "narrativeText": "Bima mengayunkan palu tempa. \"Biar retak, baja ini tetap kuat.\"" }
+        },
+        {
+          "id": "ch3_rekrut_nadia",
+          "label": "Rekrut Nadia (Penulis Sandi, +1 WBW & Siasat)",
+          "onSuccess": { "healPlayer": 6, "goldDelta": 5, "xpGain": 35, "recruitCompanionId": "nadia", "factionDeltas": { "faksi_dagang": 1 }, "nextNodeId": "ch3_n4_kapten", "narrativeText": "Nadia menutup bukunya. \"Kebenaran selalu punya harga.\"" }
+        },
+        {
+          "id": "ch3_tempa_istirahat",
+          "label": "Istirahat penuh (+9 HP) & perkuat senjata (+1 Dmg)",
+          "goldCost": 6,
+          "onSuccess": { "healPlayer": 9, "focusDelta": 2, "damageBuffBonus": 1, "xpGain": 35, "nextNodeId": "ch3_n4_kapten", "narrativeText": "Bilahmu menyala tajam (+1 Dmg permanen, +9 HP, +2 Fokus)." }
+        }
+      ]
+    },
+    {
+      "id": "ch3_n4_kapten",
+      "chapter": 3,
+      "stepIndex": 4,
+      "title": "Kapten Penjaga Retak (Mini-Bos)",
+      "type": "COMBAT",
+      "artworkRes": "node_penjaga_makam",
+      "introText": "Kapten berzirah tebal menghunus pedang raksasa. \"Tak ada yang melewati tangga kawah sebelum mematahkan perisaiku!\"",
+      "enemyName": "Kapten Penjaga",
+      "enemyMaxHp": 26,
+      "enemyBaseDamage": 5,
+      "xpReward": 85,
+      "nextNodeId": "ch3_n5_tangga",
+      "enemyIntents": [
+        { "title": "Hantam Tameng Baja", "damage": 5, "isHeavy": true, "statusToApply": "RETAK" },
+        { "title": "Tebasan Komando", "damage": 6, "isHeavy": true },
+        { "title": "Tekanan Perisai", "damage": 4, "isHeavy": false, "statusToApply": "LEMAH" }
+      ],
+      "actions": [
+        {
+          "id": "ch3_patah_pelat",
+          "label": "Hantam sambungan zirah dengan tenaga penuh",
+          "stat": "TNG",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 8, "addEnemyStatus": "RETAK", "narrativeText": "Zirah bahunya terbelah (Retak)!" },
+          "onFail": { "damagePlayer": 5, "narrativeText": "Seranganmu dibendung tameng tebal." }
+        },
+        {
+          "id": "ch3_elak_kapten",
+          "label": "Putar ke belakang & tebas celah helm",
+          "stat": "KLC",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "BUTA", "narrativeText": "Helm bergeser menutup pandangannya (Buta)!" },
+          "onFail": { "damagePlayer": 4, "narrativeText": "Sabetan mendatar menyambar dadamu." }
+        },
+        {
+          "id": "ch3_gertak_kapten",
+          "label": "Bongkar kepalsuan sumpahnya dengan wibawa",
+          "stat": "WBW",
+          "dc": 14,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "LEMAH", "addPlayerStatus": "TERLINDUNGI", "narrativeText": "Tekadnya goyah sesaat (Lemah)!" },
+          "onFail": { "damagePlayer": 4, "narrativeText": "Ia berteriak murka dan menerjang!" }
+        }
+      ]
+    },
+    {
+      "id": "ch3_n5_tangga",
+      "chapter": 3,
+      "stepIndex": 5,
+      "title": "Tangga Menuju Kawah",
+      "type": "EVENT",
+      "artworkRes": "node_kawah_mahkota",
+      "introText": "Hawa panas menerpa dari puncak gunung. Langit merah terbelah abu di atas Kawah Mahkota—Bab Final menantimu.",
+      "nextNodeId": "ch4_n1_camp",
+      "actions": [
+        {
+          "id": "ch3_naik_cepat",
+          "label": "Bergegas naik memikul tekad penuh",
+          "stat": "TNG",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch4_n1_camp", "xpGain": 45, "addPlayerStatus": "BENTENG", "narrativeText": "Kamu tiba di puncak dengan napas mantap (+45 XP, Benteng)." },
+          "onFail": { "nextNodeId": "ch4_n1_camp", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Abu panas menggores pipi (-2 HP) saat memasuki Bab 4." }
+        },
+        {
+          "id": "ch3_amati_kawah",
+          "label": "Pelajari aliran bara & posisi gerbang dalam",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch4_n1_camp", "xpGain": 45, "focusDelta": 1, "dcReductionNext": 1, "narrativeText": "Jalur aman terbaca jelas (+45 XP, +1 Fokus, -1 DC)." },
+          "onFail": { "nextNodeId": "ch4_n1_camp", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Asap kawah sempat mengaburkan arah (-2 HP)." }
+        },
+        {
+          "id": "ch3_doa_puncak",
+          "label": "Berhenti sejenak menenangkan batin & teman",
+          "onSuccess": { "nextNodeId": "ch4_n1_camp", "xpGain": 35, "healPlayer": 5, "loyaltyAllDelta": 1, "narrativeText": "Loyalitas seluruh teman naik (+1) menjelang Bab Final (+5 HP, +35 XP)." }
+        }
+      ]
+    }
+  ]
+}

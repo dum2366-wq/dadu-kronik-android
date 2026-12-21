@@ -14,22 +14,28 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.dadukronik.R
 import com.example.dadukronik.ai.HybridAiClient
+import com.example.dadukronik.audio.BgmManager
 import com.example.dadukronik.audio.SoundFx
 import com.example.dadukronik.databinding.ActivityHomeBinding
-import com.example.dadukronik.engine.ItemCatalog
+import com.example.dadukronik.engine.ContentRepository
 import com.example.dadukronik.engine.RunPersistence
 import com.example.dadukronik.model.AiSettings
-import com.example.dadukronik.model.CharacterClass
+import com.example.dadukronik.model.GalleryProgress
 import com.example.dadukronik.model.GamePhase
 import com.example.dadukronik.model.StatType
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
+    private lateinit var repo: ContentRepository
     private lateinit var soundFx: SoundFx
     private val aiClient = HybridAiClient()
     private var settings: AiSettings = AiSettings()
-    private var selectedClass: CharacterClass = CharacterClass.PEJUANG
+    private var gallery: GalleryProgress = GalleryProgress()
+    private var selectedRoleId: String = "pejuang"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -41,128 +47,167 @@ class HomeActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val dp = resources.displayMetrics.density
             v.setPadding(
-                (18 * dp).toInt() + bars.left,
-                (20 * dp).toInt() + bars.top,
-                (18 * dp).toInt() + bars.right,
+                (16 * dp).toInt() + bars.left,
+                (18 * dp).toInt() + bars.top,
+                (16 * dp).toInt() + bars.right,
                 (20 * dp).toInt() + bars.bottom
             )
             insets
         }
 
+        repo = ContentRepository.fromAssets(this)
         settings = RunPersistence.loadSettings(this)
-        soundFx = SoundFx(this, settings.muted)
+        gallery = RunPersistence.loadGallery(this)
+        soundFx = SoundFx(this, settings.mutedSfx, settings.sfxVolume)
+        BgmManager.setVolumeAndMute(settings.bgmVolume, settings.mutedBgm)
 
-        renderClassCards()
+        renderRoleCards()
         refreshUi()
 
         binding.btnStartNewRun.setOnClickListener {
             soundFx.play(SoundFx.Sfx.TAP)
-            val intent = Intent(this, GameActivity::class.java).apply {
-                putExtra(GameActivity.EXTRA_CLASS_ID, selectedClass.id)
+            startActivity(Intent(this, GameActivity::class.java).apply {
+                putExtra(GameActivity.EXTRA_ROLE_ID, selectedRoleId)
                 putExtra(GameActivity.EXTRA_NEW_RUN, true)
-            }
-            startActivity(intent)
+            })
+        }
+
+        binding.btnDailyRun.setOnClickListener {
+            soundFx.play(SoundFx.Sfx.TAP)
+            val today = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+            startActivity(Intent(this, GameActivity::class.java).apply {
+                putExtra(GameActivity.EXTRA_ROLE_ID, selectedRoleId)
+                putExtra(GameActivity.EXTRA_NEW_RUN, true)
+                putExtra(GameActivity.EXTRA_DAILY_SEED, today)
+            })
+        }
+
+        binding.btnGallery.setOnClickListener {
+            soundFx.play(SoundFx.Sfx.TAP)
+            startActivity(Intent(this, GalleryActivity::class.java))
         }
 
         binding.btnContinueRun.setOnClickListener {
             soundFx.play(SoundFx.Sfx.TAP)
-            val intent = Intent(this, GameActivity::class.java).apply {
+            startActivity(Intent(this, GameActivity::class.java).apply {
                 putExtra(GameActivity.EXTRA_NEW_RUN, false)
-            }
-            startActivity(intent)
+            })
         }
 
         binding.btnHomeSettings.setOnClickListener {
             soundFx.play(SoundFx.Sfx.TAP)
             SettingsDialog.show(this, this, aiClient, settings) { updated ->
                 settings = updated
-                soundFx.isMuted = updated.muted
+                soundFx.isMuted = updated.mutedSfx
+                soundFx.volume = updated.sfxVolume
+                BgmManager.setVolumeAndMute(updated.bgmVolume, updated.mutedBgm)
+                renderRoleCards()
                 refreshUi()
             }
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        BgmManager.onForeground()
+        BgmManager.playTrack(this, "bgm_menu")
+    }
+
+    override fun onStop() {
+        BgmManager.onBackground()
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         settings = RunPersistence.loadSettings(this)
-        soundFx.isMuted = settings.muted
+        gallery = RunPersistence.loadGallery(this)
+        soundFx.isMuted = settings.mutedSfx
+        soundFx.volume = settings.sfxVolume
+        renderRoleCards()
         refreshUi()
     }
 
     private fun refreshUi() {
-        binding.tvAiModeBadge.text = "Mode: ${settings.mode.displayName}"
+        binding.tvAiModeBadge.text = "Mode: ${settings.mode.displayName}" +
+            if (settings.qaUnlockAllRoles) " • QA Buka Semua" else ""
+        binding.btnGallery.text = "Galeri (${gallery.unlockedEndings.size}/${repo.mainEndings.size})"
+        binding.tvDailyBest.text = if (gallery.dailyBestScore > 0) {
+            "Skor Harian Terbaik: ${gallery.dailyBestScore} (${gallery.dailyBestDate})"
+        } else {
+            "Skor Harian Terbaik: —"
+        }
+
         val saved = RunPersistence.loadGame(this)
         val canContinue = saved != null && saved.phase == GamePhase.ACTIVE
         binding.btnContinueRun.visibility = if (canContinue) View.VISIBLE else View.GONE
         if (canContinue && saved != null) {
-            binding.btnContinueRun.text =
-                "Lanjutkan (${saved.characterClass.displayName} • HP ${saved.hp}/${saved.maxHp})"
+            val roleName = repo.getRole(saved.roleId).displayName
+            binding.btnContinueRun.text = "Lanjutkan ($roleName Lv${saved.level} • HP ${saved.hp}/${saved.maxHp})"
         }
     }
 
-    private fun renderClassCards() {
+    private fun renderRoleCards() {
         binding.llClassCards.removeAllViews()
         val dp = resources.displayMetrics.density
+        val unlockedIds = repo.getUnlockedRoleIds(gallery, settings.qaUnlockAllRoles)
+        if (!unlockedIds.contains(selectedRoleId)) selectedRoleId = "pejuang"
 
-        for (clazz in CharacterClass.entries) {
-            val isSelected = clazz == selectedClass
+        for (role in repo.allRoles) {
+            val isUnlocked = unlockedIds.contains(role.id)
+            val isSelected = role.id == selectedRoleId && isUnlocked
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                alpha = if (isUnlocked) 1f else 0.58f
                 setBackgroundResource(if (isSelected) R.drawable.bg_card_gold else R.drawable.bg_panel_subtle)
-                setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
+                setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = (10 * dp).toInt() }
-                setOnClickListener {
-                    soundFx.play(SoundFx.Sfx.TAP)
-                    selectedClass = clazz
-                    renderClassCards()
+                ).apply { bottomMargin = (8 * dp).toInt() }
+                if (isUnlocked) {
+                    setOnClickListener {
+                        soundFx.play(SoundFx.Sfx.TAP)
+                        selectedRoleId = role.id
+                        renderRoleCards()
+                    }
                 }
             }
 
-            val iconRes = when (clazz) {
-                CharacterClass.PEJUANG -> R.drawable.ic_class_pejuang
-                CharacterClass.PEMBURU -> R.drawable.ic_class_pemburu
-                CharacterClass.CENDEKIA -> R.drawable.ic_class_cendekia
-            }
+            val iconId = resources.getIdentifier(role.iconResName, "drawable", packageName)
             card.addView(ImageView(this).apply {
-                setImageResource(iconRes)
-                layoutParams = LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt())
+                if (iconId != 0) setImageResource(iconId)
+                layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt())
             })
 
             val info = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = (12 * dp).toInt()
+                    marginStart = (10 * dp).toInt()
                 }
             }
 
+            val lockLabel = if (isUnlocked) "" else " 🔒"
             info.addView(TextView(this).apply {
-                text = "${clazz.displayName}  •  HP ${clazz.baseHp} • ${clazz.baseGold}g"
+                text = "${role.displayName}$lockLabel  •  HP ${role.baseHp} • ${role.baseGold}g"
                 setTextColor(ContextCompat.getColor(this@HomeActivity, if (isSelected) R.color.gold_bright else R.color.text_parchment))
-                textSize = 15f
+                textSize = 14f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
             })
-
             val statsLine = StatType.entries.joinToString("  ") { st ->
-                val v = clazz.stats[st] ?: 0
-                val sign = if (v >= 0) "+$v" else "$v"
-                "${st.code} $sign"
+                val v = role.stats[st] ?: 0
+                "${st.code} ${if (v >= 0) "+$v" else "$v"}"
             }
             info.addView(TextView(this).apply {
                 text = statsLine
                 setTextColor(ContextCompat.getColor(this@HomeActivity, R.color.accent_amber))
-                textSize = 11.5f
-            })
-
-            val startItemName = ItemCatalog.get(clazz.startingItemId)?.name ?: clazz.startingItemId
-            info.addView(TextView(this).apply {
-                text = "${clazz.passiveDesc}\nItem awal: $startItemName"
-                setTextColor(ContextCompat.getColor(this@HomeActivity, R.color.text_muted_sand))
                 textSize = 11f
-                setLineSpacing(0f, 1.15f)
+            })
+            info.addView(TextView(this).apply {
+                text = if (isUnlocked) role.passiveDesc else role.unlockHint
+                setTextColor(ContextCompat.getColor(this@HomeActivity, R.color.text_muted_sand))
+                textSize = 10.5f
             })
 
             card.addView(info)

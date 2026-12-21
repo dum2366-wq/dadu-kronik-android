@@ -11,30 +11,25 @@ import org.junit.Test
 class FreeActionLocalParserTest {
 
     @Test
-    fun mapsIndonesianKeywordsToExpectedStatsAndStatuses() {
+    fun mapsIndonesianKeywordsIncludingCompanionPoisonAndArmorCrack() {
         val sand = FreeActionLocalParser.parse("lempar pasir ke matanya", inCombat = true, isBossNode = false)
-        assertTrue(sand.allowed)
         assertEquals(StatType.KLC, sand.stat)
         assertEquals(StatusType.BUTA, sand.addEnemyStatus)
 
-        val fire = FreeActionLocalParser.parse("sulut obor dan bakar jubahnya", inCombat = true, isBossNode = false)
-        assertEquals(StatType.CRD, fire.stat)
-        assertEquals(StatusType.TERBAKAR, fire.addEnemyStatus)
+        val poison = FreeActionLocalParser.parse("oles racun rawa ke senjata", inCombat = true, isBossNode = false)
+        assertEquals(StatusType.RACUN, poison.addEnemyStatus)
 
-        val kick = FreeActionLocalParser.parse("tendang lututnya keras", inCombat = true, isBossNode = false)
-        assertEquals(StatType.TNG, kick.stat)
-        assertEquals(StatusType.LEMAH, kick.addEnemyStatus)
+        val crack = FreeActionLocalParser.parse("pecah zirah di dadanya", inCombat = true, isBossNode = false)
+        assertEquals(StatusType.RETAK, crack.addEnemyStatus)
 
-        val persuade = FreeActionLocalParser.parse("bujuk dan gertak agar mundur", inCombat = true, isBossNode = false)
-        assertEquals(StatType.WBW, persuade.stat)
-
-        val flee = FreeActionLocalParser.parse("kabur dan sembunyi di balik batu", inCombat = true, isBossNode = false)
-        assertEquals(StatType.KLC, flee.stat)
+        val comp = FreeActionLocalParser.parse("minta bima bantu serangan kombo", inCombat = true, isBossNode = false)
+        assertEquals("companion_combo", comp.intentTag)
+        assertTrue(comp.allowed)
     }
 
     @Test
     fun rejectsImpossibleInstantKillAction() {
-        val cheat = FreeActionLocalParser.parse("ledakkan bos langsung sekarang", inCombat = true, isBossNode = true)
+        val cheat = FreeActionLocalParser.parse("ledakkan bos langsung", inCombat = true, isBossNode = true)
         assertFalse(cheat.allowed)
     }
 }

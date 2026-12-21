@@ -6,12 +6,14 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.example.dadukronik.R
 import com.example.dadukronik.ai.HybridAiClient
+import com.example.dadukronik.audio.BgmManager
 import com.example.dadukronik.engine.RunPersistence
 import com.example.dadukronik.model.AiMode
 import com.example.dadukronik.model.AiSettings
@@ -43,8 +45,13 @@ object SettingsDialog {
         val etProxyUrl = view.findViewById<TextInputEditText>(R.id.etProxyUrl)
         val etProxyToken = view.findViewById<TextInputEditText>(R.id.etProxyToken)
         val swNarrator = view.findViewById<MaterialSwitch>(R.id.swAiNarrator)
-        val swMute = view.findViewById<MaterialSwitch>(R.id.swMuteAudio)
+        val swQaUnlock = view.findViewById<MaterialSwitch>(R.id.swQaUnlockAll)
+        val sbBgm = view.findViewById<SeekBar>(R.id.sbBgmVolume)
+        val swMuteBgm = view.findViewById<MaterialSwitch>(R.id.swMuteBgm)
+        val sbSfx = view.findViewById<SeekBar>(R.id.sbSfxVolume)
+        val swMuteSfx = view.findViewById<MaterialSwitch>(R.id.swMuteAudio)
         val etQuota = view.findViewById<TextInputEditText>(R.id.etFreeQuota)
+        val llBgmList = view.findViewById<LinearLayout>(R.id.llBgmStatusList)
         val tvResult = view.findViewById<TextView>(R.id.tvTestResult)
         val btnTest = view.findViewById<MaterialButton>(R.id.btnTestConnection)
         val btnSave = view.findViewById<MaterialButton>(R.id.btnSaveSettings)
@@ -59,8 +66,27 @@ object SettingsDialog {
         etProxyUrl.setText(currentSettings.proxyUrl)
         etProxyToken.setText(currentSettings.proxyBearerToken)
         swNarrator.isChecked = currentSettings.useAiNarrator
-        swMute.isChecked = currentSettings.muted
+        swQaUnlock.isChecked = currentSettings.qaUnlockAllRoles
+        sbBgm.progress = (currentSettings.bgmVolume * 100).toInt()
+        swMuteBgm.isChecked = currentSettings.mutedBgm
+        sbSfx.progress = (currentSettings.sfxVolume * 100).toInt()
+        swMuteSfx.isChecked = currentSettings.mutedSfx
         etQuota.setText(currentSettings.freeActionQuota.toString())
+
+        // Populate 8 BGM track statuses
+        for ((trackId, label, installed) in BgmManager.getInstalledStatuses(context)) {
+            llBgmList.addView(TextView(context).apply {
+                val badge = if (installed) "● Terpasang" else "○ Belum diunggah"
+                text = "$trackId ($label) — $badge"
+                textSize = 11f
+                setTextColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (installed) R.color.status_emerald_bright else R.color.text_muted_sand
+                    )
+                )
+            })
+        }
 
         fun refreshVisibility() {
             llGemini.visibility = if (rbGemini.isChecked) View.VISIBLE else View.GONE
@@ -75,7 +101,6 @@ object SettingsDialog {
                 rbProxy.isChecked -> AiMode.CUSTOM_PROXY
                 else -> AiMode.OFFLINE
             }
-            val quota = etQuota.text?.toString()?.toIntOrNull()?.coerceIn(1, 20) ?: 5
             return AiSettings(
                 mode = mode,
                 geminiApiKey = etGeminiKey.text?.toString()?.trim().orEmpty(),
@@ -83,8 +108,12 @@ object SettingsDialog {
                 proxyUrl = etProxyUrl.text?.toString()?.trim().orEmpty(),
                 proxyBearerToken = etProxyToken.text?.toString()?.trim().orEmpty(),
                 useAiNarrator = swNarrator.isChecked,
-                freeActionQuota = quota,
-                muted = swMute.isChecked
+                freeActionQuota = etQuota.text?.toString()?.toIntOrNull()?.coerceIn(1, 20) ?: 5,
+                mutedSfx = swMuteSfx.isChecked,
+                mutedBgm = swMuteBgm.isChecked,
+                sfxVolume = sbSfx.progress / 100f,
+                bgmVolume = sbBgm.progress / 100f,
+                qaUnlockAllRoles = swQaUnlock.isChecked
             )
         }
 
@@ -96,9 +125,7 @@ object SettingsDialog {
             tvResult.text = "Menguji koneksi..."
             lifecycleOwner.lifecycleScope.launch {
                 val (ok, msg) = aiClient.testConnection(draft)
-                tvResult.setTextColor(
-                    ContextCompat.getColor(context, if (ok) R.color.status_emerald_bright else R.color.status_crimson)
-                )
+                tvResult.setTextColor(ContextCompat.getColor(context, if (ok) R.color.status_emerald_bright else R.color.status_crimson))
                 tvResult.text = msg
                 btnTest.isEnabled = true
             }
@@ -107,6 +134,7 @@ object SettingsDialog {
         btnSave.setOnClickListener {
             val saved = readForm()
             RunPersistence.saveSettings(context, saved)
+            BgmManager.setVolumeAndMute(saved.bgmVolume, saved.mutedBgm)
             onSaved(saved)
             dialog.dismiss()
         }

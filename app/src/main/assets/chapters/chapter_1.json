@@ -1,0 +1,267 @@
+{
+  "chapter": 1,
+  "title": "Bab 1 — Hutan Abu",
+  "bgmTrack": "bgm_hutan_abu",
+  "nodes": [
+    {
+      "id": "ch1_n1_gerbang",
+      "chapter": 1,
+      "stepIndex": 1,
+      "title": "Gerbang Hutan Abu",
+      "type": "EVENT",
+      "artworkRes": "node_gerbang_hutan",
+      "introText": "Gerbang batu retak menjulang di bawah langit kelabu. Dua jalur terbentang: semak rimba tempat penyergap bersembunyi, atau jalan batu kuno menuju jembatan runtuh.",
+      "actions": [
+        {
+          "id": "ch1_jalur_rimba",
+          "label": "Menyusup lewat semak rimba (Jalur Bandit)",
+          "stat": "KLC",
+          "dc": 10,
+          "onSuccess": { "nextNodeId": "ch1_n2a_bandit", "xpGain": 20, "goldDelta": 3, "addFlag": "jalur_rimba", "narrativeText": "Langkahmu sunyi di atas daun abu (+20 XP, +3g). Bayangan bersenjata muncul di balik pohon." },
+          "onFail": { "nextNodeId": "ch1_n2a_bandit", "xpGain": 10, "damagePlayer": 2, "addFlag": "jalur_rimba", "narrativeText": "Ranting patah! Panah peringatan menyerempet bahu (-2 HP) saat penyergap mengepungmu." }
+        },
+        {
+          "id": "ch1_jalur_jembatan",
+          "label": "Telusuri jalan batu kuno (Jembatan Reruntuhan)",
+          "stat": "CRD",
+          "dc": 10,
+          "onSuccess": { "nextNodeId": "ch1_n2b_jembatan", "xpGain": 20, "dcReductionNext": 1, "addFlag": "jalur_diam", "narrativeText": "Kamu membaca simbol peringatan di lengkungan batu (+20 XP, -1 DC berikut)." },
+          "onFail": { "nextNodeId": "ch1_n2b_jembatan", "xpGain": 10, "damagePlayer": 1, "addFlag": "jalur_diam", "narrativeText": "Kerikil jatuh menggores pelipis (-1 HP), namun jalan ke jembatan tetap terbuka." }
+        },
+        {
+          "id": "ch1_jalur_tegas",
+          "label": "Melangkah lantang menantang gelapnya rimba",
+          "stat": "WBW",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch1_n2a_bandit", "xpGain": 25, "addPlayerStatus": "BENTENG", "factionDeltas": { "faksi_ordo": 1 }, "narrativeText": "Gema suaramu mengeras bak besi (+25 XP, Benteng, +1 Ordo)." },
+          "onFail": { "nextNodeId": "ch1_n2a_bandit", "xpGain": 10, "addPlayerStatus": "LEMAH", "narrativeText": "Hutan membalas dengan tawa sinis dari balik kabut (status Lemah)." }
+        }
+      ]
+    },
+    {
+      "id": "ch1_n2a_bandit",
+      "chapter": 1,
+      "stepIndex": 2,
+      "title": "Bandit Rimba",
+      "type": "COMBAT",
+      "artworkRes": "node_bandit_rimba",
+      "introText": "Pria berjubah lusuh melangkah keluar sambil memutar belati bergerigi. \"Tinggalkan emasmu, atau jadi abu di sini!\"",
+      "enemyName": "Bandit Rimba",
+      "enemyMaxHp": 12,
+      "enemyBaseDamage": 3,
+      "xpReward": 45,
+      "nextNodeId": "ch1_n3_kemah",
+      "enemyIntents": [
+        { "title": "Tusukan Cepat", "damage": 3, "isHeavy": false },
+        { "title": "Lemparan Debu & Tebasan", "damage": 4, "isHeavy": true, "statusToApply": "BUTA" },
+        { "title": "Sabetan Licik", "damage": 3, "isHeavy": false }
+      ],
+      "actions": [
+        {
+          "id": "ch1_serang_bandit",
+          "label": "Hantam frontal mematahkan posisinya",
+          "stat": "TNG",
+          "dc": 12,
+          "onSuccess": { "damageEnemy": 5, "grantRelicId": "relik_taring_rimba", "narrativeText": "Hantamanmu mengguncang bandit!" },
+          "onFail": { "damagePlayer": 3, "narrativeText": "Tebasan meleset. Belati bandit membalas menggores." }
+        },
+        {
+          "id": "ch1_tipu_bandit",
+          "label": "Sabet cepat sambil berguling",
+          "stat": "KLC",
+          "dc": 11,
+          "onSuccess": { "damageEnemy": 4, "addEnemyStatus": "LEMAH", "narrativeText": "Sayatan membuat ayunan bandit goyah (Lemah)." },
+          "onFail": { "damagePlayer": 2, "narrativeText": "Kakimu tersandung akar. Bandit menyabet cepat." }
+        },
+        {
+          "id": "ch1_ampuni_bandit",
+          "label": "Gertak & tawarkan ampunan jika ia mundur",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": { "damageEnemy": 12, "goldDelta": 3, "addFlag": "bandit_diampuni", "factionDeltas": { "skor_cahaya": 2 }, "narrativeText": "Bandit gentar lalu berjanji berhenti merampok (+3g, +2 Cahaya)!" },
+          "onFail": { "damagePlayer": 3, "narrativeText": "Ia mendengus sinis dan menerjang tanpa ragu." }
+        }
+      ]
+    },
+    {
+      "id": "ch1_n2b_jembatan",
+      "chapter": 1,
+      "stepIndex": 2,
+      "title": "Jembatan Reruntuhan",
+      "type": "EVENT",
+      "artworkRes": "node_jembatan_reruntuhan",
+      "introText": "Rune emas samar berpendar di celah ubin jembatan yang menggantung di atas jurang berkabut.",
+      "nextNodeId": "ch1_n3_kemah",
+      "actions": [
+        {
+          "id": "ch1_urai_rune",
+          "label": "Urai mekanisme rune jebakan",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch1_n3_kemah", "xpGain": 45, "goldDelta": 8, "grantItemId": "ramuan_penyembuh", "grantRelicId": "relik_lencana_abu", "addFlag": "jembatan_sunyi", "narrativeText": "Rune padam mulus (+45 XP, +8g, Ramuan & Lencana Abu)!" },
+          "onFail": { "nextNodeId": "ch1_n3_kemah", "xpGain": 20, "damagePlayer": 3, "narrativeText": "Semburan bara kuno menyerempet (-3 HP), jalan tetap terbuka." }
+        },
+        {
+          "id": "ch1_lompat_jembatan",
+          "label": "Lompat cepat melewati ubin menyala",
+          "stat": "KLC",
+          "dc": 11,
+          "onSuccess": { "nextNodeId": "ch1_n3_kemah", "xpGain": 40, "focusDelta": 1, "goldDelta": 4, "addFlag": "jembatan_sunyi", "narrativeText": "Tiga lompatan anggun membawamu ke seberang (+40 XP, +1 Fokus, +4g)." },
+          "onFail": { "nextNodeId": "ch1_n3_kemah", "xpGain": 20, "damagePlayer": 3, "addPlayerStatus": "LEMAH", "narrativeText": "Ubin ambles di bawah tumitmu (-3 HP, Lemah)." }
+        },
+        {
+          "id": "ch1_picu_pilar",
+          "label": "Dorong pecahan pilar memicu jebakan",
+          "stat": "TNG",
+          "dc": 11,
+          "onSuccess": { "nextNodeId": "ch1_n3_kemah", "xpGain": 35, "goldDelta": 5, "narrativeText": "Batu jatuh tepat di pelat jebakan (+35 XP, +5g)." },
+          "onFail": { "nextNodeId": "ch1_n3_kemah", "xpGain": 18, "damagePlayer": 2, "narrativeText": "Percikan bara menyambar lenganmu (-2 HP)." }
+        }
+      ]
+    },
+    {
+      "id": "ch1_n3_kemah",
+      "chapter": 1,
+      "stepIndex": 3,
+      "title": "Kemah Pengembara",
+      "type": "CAMP",
+      "artworkRes": "node_kemah_pengembara",
+      "introText": "Api unggun hangat menari di balik tenda usang. Raka si Penjaga Jalan dan Mira si Pengintai Hutan duduk di seberangmu, siap menemani ekspedisi.",
+      "campCompanions": ["raka", "mira"],
+      "actions": [
+        {
+          "id": "ch1_kemah_raka",
+          "label": "Rekrut Raka (Penjaga Jalan) & lanjut ke Makam Batu",
+          "onSuccess": { "healPlayer": 5, "focusDelta": 1, "xpGain": 25, "recruitCompanionId": "raka", "factionDeltas": { "faksi_ordo": 1 }, "nextNodeId": "ch1_n4a_makam", "narrativeText": "Raka menepuk perisainya. \"Aku jaga punggungmu.\" (+5 HP, +25 XP)." }
+        },
+        {
+          "id": "ch1_kemah_mira",
+          "label": "Rekrut Mira (Pengintai Hutan) & lanjut ke Sumur Sunyi",
+          "onSuccess": { "healPlayer": 5, "focusDelta": 1, "xpGain": 25, "recruitCompanionId": "mira", "factionDeltas": { "faksi_rawa": 1 }, "nextNodeId": "ch1_n4b_sumur", "narrativeText": "Mira memasang tali busur. \"Langkahku lebih cepat dari kabut.\" (+5 HP, +25 XP)." }
+        },
+        {
+          "id": "ch1_kemah_pedagang",
+          "label": "Istirahat penuh (+7 HP) & beli Ramuan (6g) → Sumur",
+          "stat": "WBW",
+          "dc": 10,
+          "goldCost": 6,
+          "onSuccess": { "healPlayer": 7, "xpGain": 20, "grantItemId": "ramuan_penyembuh", "factionDeltas": { "faksi_dagang": 1 }, "nextNodeId": "ch1_n4b_sumur", "narrativeText": "Kaldu hangat memulihkan tenaga dan Ramuan masuk tas (+7 HP, +20 XP)." },
+          "onFail": { "healPlayer": 4, "xpGain": 15, "grantItemId": "perban_kasar", "nextNodeId": "ch1_n4a_makam", "narrativeText": "Pedagang kikir memberi Perban Kasar (+4 HP) sebelum menuju Makam Batu." }
+        }
+      ]
+    },
+    {
+      "id": "ch1_n4a_makam",
+      "chapter": 1,
+      "stepIndex": 4,
+      "title": "Penjaga Makam Batu",
+      "type": "COMBAT",
+      "artworkRes": "node_penjaga_makam",
+      "introText": "Prajurit batu raksasa berderak bangun di depan pintu makam. Celah matanya menyala emas redup saat halberd beratnya menghantam lantai.",
+      "enemyName": "Penjaga Makam",
+      "enemyMaxHp": 16,
+      "enemyBaseDamage": 4,
+      "xpReward": 60,
+      "nextNodeId": "ch1_n5_altar",
+      "enemyIntents": [
+        { "title": "Ayunan Halberd", "damage": 4, "isHeavy": false },
+        { "title": "Hentakan Basalt Berat", "damage": 5, "isHeavy": true, "statusToApply": "LUMPUH" },
+        { "title": "Pecah Perisai", "damage": 4, "isHeavy": false, "statusToApply": "RETAK" }
+      ],
+      "actions": [
+        {
+          "id": "ch1_pecah_retakan",
+          "label": "Bidik celah retak berlapis emas di dadanya",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "RETAK", "narrativeText": "Armor batunya retak lebar (status Retak)!" },
+          "onFail": { "damagePlayer": 4, "narrativeText": "Senjatamu memantul dari granit keras." }
+        },
+        {
+          "id": "ch1_adu_makam",
+          "label": "Tahan & balas tenaga penuh",
+          "stat": "TNG",
+          "dc": 13,
+          "onSuccess": { "damageEnemy": 5, "addPlayerStatus": "TERLINDUNGI", "narrativeText": "Kamu memukul mundur penjaga dan menjaga kuda-kuda kokoh!" },
+          "onFail": { "damagePlayer": 4, "narrativeText": "Bobot batu raksasa menembus pertahananmu." }
+        },
+        {
+          "id": "ch1_gelinding_makam",
+          "label": "Menghindar ke sisi buta & tusuk sendi",
+          "stat": "KLC",
+          "dc": 12,
+          "onSuccess": { "damageEnemy": 4, "addEnemyStatus": "BUTA", "narrativeText": "Debu makam menutup celah matanya (Buta)." },
+          "onFail": { "damagePlayer": 3, "narrativeText": "Ujung halberd menyapu kakimu." }
+        }
+      ]
+    },
+    {
+      "id": "ch1_n4b_sumur",
+      "chapter": 1,
+      "stepIndex": 4,
+      "title": "Roh Penunggu Sumur",
+      "type": "EVENT",
+      "artworkRes": "node_roh_sumur",
+      "introText": "Kabut bercahaya menjulang dari sumur berlumut. \"Hanya yang jujur atau cerdik yang boleh meminjam restu abu.\"",
+      "nextNodeId": "ch1_n5_altar",
+      "actions": [
+        {
+          "id": "ch1_negosiasi_roh",
+          "label": "Berdialog hormat & ikat janji dengan Roh Sumur",
+          "stat": "WBW",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch1_n5_altar", "xpGain": 55, "healPlayer": 4, "grantRelicId": "relik_mata_sumur", "addFlag": "pact_roh_sumur", "factionDeltas": { "skor_roh": 2, "skor_cahaya": 1 }, "narrativeText": "Roh menghadiahkan Cermin Roh Sumur (+55 XP, +4 HP, +2 Roh)." },
+          "onFail": { "nextNodeId": "ch1_n5_altar", "xpGain": 25, "damagePlayer": 3, "addPlayerStatus": "LEMAH", "narrativeText": "Hawa dingin menusuk tulang (-3 HP, Lemah)." }
+        },
+        {
+          "id": "ch1_teka_sumur",
+          "label": "Jawab teka-teki rune di bibir sumur",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch1_n5_altar", "xpGain": 55, "goldDelta": 10, "grantItemId": "bom_bara", "factionDeltas": { "skor_roh": 1 }, "narrativeText": "Jawabanmu pas! Bom Bara & 10g muncul dari air (+55 XP)." },
+          "onFail": { "nextNodeId": "ch1_n5_altar", "xpGain": 25, "damagePlayer": 3, "narrativeText": "Uap mendidih menyembur (-3 HP)." }
+        },
+        {
+          "id": "ch1_paksa_sumur",
+          "label": "Raih pusaka dari permukaan air secepat kilat",
+          "stat": "KLC",
+          "dc": 14,
+          "onSuccess": { "nextNodeId": "ch1_n5_altar", "xpGain": 60, "grantItemId": "belati_tajam", "focusDelta": 1, "narrativeText": "Belati Tajam berhasil direbut (+60 XP, +1 Fokus)." },
+          "onFail": { "nextNodeId": "ch1_n5_altar", "xpGain": 25, "damagePlayer": 4, "addPlayerStatus": "TERBAKAR", "narrativeText": "Kabut api dingin membakar lenganmu (-4 HP, Terbakar)." }
+        }
+      ]
+    },
+    {
+      "id": "ch1_n5_altar",
+      "chapter": 1,
+      "stepIndex": 5,
+      "title": "Altar Bara — Gerbang Bab 2",
+      "type": "ALTAR",
+      "artworkRes": "node_altar_bara",
+      "introText": "Altar batu hitam berdenyut bara merah sebelum jalur menurun menuju Rawa Kabut. Keputusanmu di sini akan diingat hingga Kawah Mahkota.",
+      "nextNodeId": "ch2_n1_dermaga",
+      "actions": [
+        {
+          "id": "ch1_altar_darah",
+          "label": "Persembahkan darah (-3 HP) → +2 Dmg & lanjut ke Rawa Kabut",
+          "hpCost": 3,
+          "onSuccess": { "xpGain": 35, "damageBuffBonus": 2, "addFlag": "terima_bara", "grantRelicId": "relik_hati_bara", "factionDeltas": { "skor_bara": 2 }, "nextNodeId": "ch2_n1_dermaga", "narrativeText": "Bara meresap ke senjatamu! (+2 Dmg, Relik Hati Bara, +2 Bara). Kamu melangkah ke Rawa Kabut." }
+        },
+        {
+          "id": "ch1_altar_emas",
+          "label": "Persembahkan 8g → Pulih +7 HP & lanjut ke Rawa Kabut",
+          "goldCost": 8,
+          "onSuccess": { "xpGain": 30, "healPlayer": 7, "focusDelta": 2, "factionDeltas": { "skor_cahaya": 1 }, "nextNodeId": "ch2_n1_dermaga", "narrativeText": "Koin meleleh menjadi cahaya hangat (+7 HP, +2 Fokus, +1 Cahaya). Jalan ke Rawa Kabut terbuka." }
+        },
+        {
+          "id": "ch1_altar_selaras",
+          "label": "Padamkan bara liar dengan tenang menuju Rawa Kabut",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": { "xpGain": 40, "healPlayer": 4, "addFlag": "jaga_cahaya", "factionDeltas": { "skor_cahaya": 2 }, "nextNodeId": "ch2_n1_dermaga", "narrativeText": "Bara tenang menjadi lentera teduh (+40 XP, +4 HP, +2 Cahaya)." },
+          "onFail": { "xpGain": 20, "damagePlayer": 2, "nextNodeId": "ch2_n1_dermaga", "narrativeText": "Percikan bara memercik (-2 HP) saat kamu turun menuju Rawa Kabut." }
+        }
+      ]
+    }
+  ]
+}

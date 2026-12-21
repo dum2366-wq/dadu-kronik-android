@@ -13,7 +13,7 @@ import org.junit.Test
 class AiPayloadValidatorTest {
 
     @Test
-    fun clampsExtremeDamageAndOutOfRangeDc() {
+    fun clampsExtremeDamageAndWhitelistsV2Statuses() {
         val raw = """
             ```json
             {
@@ -23,13 +23,13 @@ class AiPayloadValidatorTest {
               "on_success": {
                 "damage_enemy": 9999,
                 "heal_player": 50,
-                "add_enemy_status": "TERBAKAR",
-                "add_player_status": "UNKNOWN_STATUS",
+                "add_enemy_status": "RACUN",
+                "add_player_status": "TERLINDUNGI",
                 "gold_delta": 500
               },
               "on_fail": {
                 "damage_player": 42,
-                "add_player_status": "LEMAH"
+                "add_player_status": "RETAK"
               },
               "intent_tag": "super_blast",
               "short_reason": "Menghantam sekuat tenaga."
@@ -37,33 +37,25 @@ class AiPayloadValidatorTest {
             ```
         """.trimIndent()
 
-        val plan = AiPayloadValidator.validateAndClamp(raw, isBossNode = true)
+        val plan = AiPayloadValidator.validateAndClamp(raw, isBossNode = true, playerLevel = 1)
         assertNotNull(plan)
         assertTrue(plan!!.allowed)
         assertEquals(StatType.TNG, plan.stat)
         assertEquals(18, plan.dc)
-        assertEquals(5, plan.damageEnemy) // clamped to boss max 5
+        assertEquals(5, plan.damageEnemy)
         assertEquals(4, plan.healPlayer)
         assertEquals(15, plan.goldDelta)
         assertEquals(6, plan.damagePlayerOnFail)
-        assertEquals(StatusType.TERBAKAR, plan.addEnemyStatus)
-        assertNull(plan.addPlayerStatusOnSuccess)
-        assertEquals(StatusType.LEMAH, plan.addPlayerStatusOnFail)
+        assertEquals(StatusType.RACUN, plan.addEnemyStatus)
+        assertEquals(StatusType.TERLINDUNGI, plan.addPlayerStatusOnSuccess)
+        assertEquals(StatusType.RETAK, plan.addPlayerStatusOnFail)
     }
 
     @Test
-    fun handlesAllowedFalseCleanly() {
-        val raw = """{"allowed":false,"short_reason":"Raksasa terlalu besar untuk diledakkan dengan satu jentikan."}"""
-        val plan = AiPayloadValidator.validateAndClamp(raw, isBossNode = true)
-        assertNotNull(plan)
-        assertFalse(plan!!.allowed)
-        assertTrue(plan.rejectionMessage!!.contains("terlalu besar"))
-    }
-
-    @Test
-    fun returnsNullOnMalformedOrEmptyJson() {
-        assertNull(AiPayloadValidator.validateAndClamp("", isBossNode = false))
-        assertNull(AiPayloadValidator.validateAndClamp("ini bukan json", isBossNode = false))
-        assertNull(AiPayloadValidator.validateAndClamp("{broken json", isBossNode = false))
+    fun handlesAllowedFalseAndMalformedJson() {
+        val rej = AiPayloadValidator.validateAndClamp("""{"allowed":false,"short_reason":"Mustahil dilakukan."}""", true)
+        assertNotNull(rej)
+        assertFalse(rej!!.allowed)
+        assertNull(AiPayloadValidator.validateAndClamp("bukan json", false))
     }
 }

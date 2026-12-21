@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "mainEndings": [
+    {
+      "id": "end_fajar_tanpa_mahkota",
+      "title": "Fajar Tanpa Mahkota",
+      "isBad": false,
+      "isSecret": true,
+      "artworkRes": "node_victory",
+      "hint": "Kumpulkan Pecahan Mahkota Fajar & menangkan Bab Final dengan cahaya.",
+      "summary": "Kamu menghancurkan Mahkota Abu hingga menjadi cahaya emas lembut. Tanpa tahta, seluruh negeri kembali bernapas bebas di bawah fajar pertama."
+    },
+    {
+      "id": "end_penjaga_cahaya",
+      "title": "Penjaga Cahaya",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_victory",
+      "hint": "Kalahkan Bos Final dengan skor Cahaya dominan.",
+      "summary": "Lentera cahaya menyala di puncak kawah. Kamu berdiri bukan sebagai penakluk, melainkan pelindung fajar yang menenangkan tanah abu."
+    },
+    {
+      "id": "end_raja_bara",
+      "title": "Raja Bara",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_altar_bara",
+      "hint": "Pilih jalur Bara & kalahkan Raksasa Mahkota Bara.",
+      "summary": "Api kawah tunduk di bawah kakimu. Mahkota Bara bertengger berat di kepalamu—melindungi negeri sekaligus membakar rasa takut siapa pun."
+    },
+    {
+      "id": "end_pact_roh_sumur",
+      "title": "Pact Roh Sumur",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_roh_sumur",
+      "hint": "Ikat janji dengan Roh Sumur & taklukkan Bos Final.",
+      "summary": "Air jernih membanjiri retakan abu. Roh Sumur menepati janjinya, menyulam batas tipis antara dunia fana dan kabut perak abadi."
+    },
+    {
+      "id": "end_penguasa_benteng",
+      "title": "Penguasa Benteng",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_benteng_besi",
+      "hint": "Dukung Ordo Perisai & taklukkan Panglima Besi.",
+      "summary": "Panji Ordo berkibar di puncak Benteng Besi Retak. Disiplin baja menggantikan kekacauan, dan gerbang kawah dijaga ketat generasi demi generasi."
+    },
+    {
+      "id": "end_arsitek_emas",
+      "title": "Arsitek Emas",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_kemah_pengembara",
+      "hint": "Dukung Dewan Dagang & kumpulkan kekayaan melimpah.",
+      "summary": "Jalur dagang baru membelah Hutan Abu hingga Benteng Besi. Koin dan perjanjian damai menaklukkan apa yang gagal ditaklukkan pedang."
+    },
+    {
+      "id": "end_penyelamat_rawa",
+      "title": "Penyelamat Rawa",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_dermaga_kabut",
+      "hint": "Bantu Suku Rawa & tumbangkan Ratu Kabut Abadi.",
+      "summary": "Kabut racun memudar menjadi embun pagi. Suku Pengembara Rawa menamai perahu terbaik mereka dengan namamu."
+    },
+    {
+      "id": "end_pengembara_abadi",
+      "title": "Pengembara Abadi",
+      "isBad": false,
+      "isSecret": false,
+      "artworkRes": "node_victory",
+      "hint": "Selesaikan Bab Final melalui jalanmu sendiri.",
+      "summary": "Tanpa faksi atau mahkota, kamu menutup gerbang kawah dan berjalan pergi. Namamu hidup dalam nyanyian api unggun para pengelana."
+    },
+    {
+      "id": "end_dikhianati_kawah",
+      "title": "Dikhianati di Ambang Kawah",
+      "isBad": true,
+      "isSecret": false,
+      "artworkRes": "node_defeat",
+      "hint": "Biarkan loyalitas teman jatuh ke 0 hingga Bab 4.",
+      "summary": "Di saat genting, kepercayaan yang retak berubah menjadi belati dari belakang. Mahkota tetap tertutup kabut gelap."
+    },
+    {
+      "id": "end_dikutuk_kabut",
+      "title": "Dikutuk Kabut Abadi",
+      "isBad": true,
+      "isSecret": false,
+      "artworkRes": "node_ratu_kabut",
+      "hint": "Gugur akibat racun atau kutukan jalur Rawa.",
+      "summary": "Racun dingin menidurkan detak jantungmu di tengah kabut. Langkahmu abadi menjadi bayangan bisu di tepi air hitam."
+    },
+    {
+      "id": "end_abadi_dalam_abu",
+      "title": "Abadi dalam Abu",
+      "isBad": true,
+      "isSecret": false,
+      "artworkRes": "node_altar_bara",
+      "hint": "Gugur saat terbakar atau akibat pengorbanan bara.",
+      "summary": "Api yang kau pinjam akhirnya menelan pemiliknya. Hanya sebilah senjata hangus yang tersisa di tengah bara kawah."
+    },
+    {
+      "id": "end_gugur_legenda",
+      "title": "Gugur sebagai Legenda",
+      "isBad": true,
+      "isSecret": false,
+      "artworkRes": "node_defeat",
+      "hint": "Gugur dalam pertarungan berat menuju Kawah Mahkota.",
+      "summary": "Lenteramu padam sebelum fajar tiba, namun kisah keberanianmu terus diceritakan dari kemah ke kemah."
+    }
+  ],
+  "layerB": {
+    "hutan_abu": {
+      "light": "Hutan Abu mulai menumbuhkan tunas hijau di sela-sela gerbang batu yang dulu sunyi.",
+      "ember": "Pohon pinus Hutan Abu membara pelan setiap senja, menjadi suar bagi para penakluk.",
+      "neutral": "Hutan Abu tetap kelabu namun lebih tenang; jejak kakimu kini menjadi jalan utama."
+    },
+    "rawa_kabut": {
+      "ally": "Suku Pengembara Rawa membuka dermaga aman dan menanam akar penawar di sepanjang tepian.",
+      "trade": "Perahu dagang lalu-lalang menembus Rawa Kabut membawa obat dan kisah ekspedisimu.",
+      "neutral": "Rawa Kabut kembali diam, menyimpan misteri air hitam di balik tirai asap tipis."
+    },
+    "benteng_besi": {
+      "ordo": "Ordo Perisai menambal celah Benteng Besi dengan baja baru demi menjaga perdamaian.",
+      "dagang": "Menara Benteng berubah menjadi pasar agung tempat semua faksi menukar senjata dengan emas.",
+      "neutral": "Benteng Besi Retak berdiri sunyi sebagai saksi bisu akhir perang abu."
+    },
+    "mahkota": {
+      "destroyed": "Pecahan Mahkota tersebar sebagai debu bintang, memastikan tak ada satu raja pun yang memonopoli abu.",
+      "claimed": "Mahkota kini memancarkan denyut penguasa baru yang menentukan arah masa depan negeri.",
+      "sealed": "Kawah Mahkota kembali tersegel rapat di bawah pengawasan roh dan penjaga kuno."
+    }
+  },
+  "roleEpilogues": {
+    "pejuang": "Perisai tuamu digantung di gerbang kota sebagai lambang keteguhan.",
+    "pemburu": "Jejak anak panahmu masih menjadi pedoman para pelacak muda.",
+    "cendekia": "Catatan perjalananmu dibukukan dan dipelajari di seluruh menara ilmu.",
+    "ksatria_sumpah": "Sumpahmu terbukti lebih keras daripada baja mahkota.",
+    "tabib_rimba": "Resep akar penawarmu menyelamatkan ratusan desa di tepi kabut.",
+    "bayangan": "Tak ada lukisan wajahmu—namun semua tahu siapa yang membuka pintu fajar.",
+    "pawang_bara": "Api kawah tunduk pada panggilan namamu hingga akhir zaman.",
+    "pandai_besi": "Bilah tempaanmu menjadi pusaka yang diwariskan turun-temurun."
+  },
+  "companionEpilogues": {
+    "loyal": "menetap di sisimu sebagai sahabat sejati sepanjang hidup.",
+    "friendly": "berpisah dengan jabat tangan hangat dan janji bertemu lagi di persimpangan.",
+    "betrayed": "menghilang ke balik kabut setelah menusuk kepercayaanmu dari belakang.",
+    "fallen": "mengorbankan diri agar langkahmu mampu menembus api terakhir."
+  }
+}

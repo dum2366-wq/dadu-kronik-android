@@ -1,11 +1,14 @@
 package com.example.dadukronik.engine
 
 import android.content.Context
+import com.example.dadukronik.model.ActiveCompanion
 import com.example.dadukronik.model.AiMode
 import com.example.dadukronik.model.AiSettings
-import com.example.dadukronik.model.CharacterClass
+import com.example.dadukronik.model.GalleryProgress
 import com.example.dadukronik.model.GamePhase
 import com.example.dadukronik.model.GameState
+import com.example.dadukronik.model.RunHistoryEntry
+import com.example.dadukronik.model.StatType
 import com.example.dadukronik.model.StatusEffect
 import com.example.dadukronik.model.StatusType
 import org.json.JSONArray
@@ -15,85 +18,177 @@ object RunPersistence {
     private const val PREFS_NAME = "dadu_kronik_prefs"
     private const val KEY_GAME_STATE = "saved_game_state_v1"
     private const val KEY_AI_SETTINGS = "saved_ai_settings_v1"
+    private const val KEY_GALLERY = "saved_gallery_v2"
 
     fun toJson(state: GameState): String {
-        val obj = JSONObject()
-        obj.put("characterClass", state.characterClass.id)
-        obj.put("currentNodeId", state.currentNodeId)
-        obj.put("visitedNodeIds", JSONArray(state.visitedNodeIds))
-        obj.put("hp", state.hp)
-        obj.put("maxHp", state.maxHp)
-        obj.put("focus", state.focus)
-        obj.put("maxFocus", state.maxFocus)
-        obj.put("gold", state.gold)
-        obj.put("inventory", JSONArray(state.inventory))
-        obj.put("playerStatuses", statusesToJson(state.playerStatuses))
-        obj.put("enemyName", state.enemyName ?: JSONObject.NULL)
-        obj.put("enemyHp", state.enemyHp)
-        obj.put("enemyMaxHp", state.enemyMaxHp)
-        obj.put("enemyStatuses", statusesToJson(state.enemyStatuses))
-        obj.put("enemyTurnCount", state.enemyTurnCount)
-        obj.put("isFirstCombatAction", state.isFirstCombatAction)
-        obj.put("bossPhaseTwo", state.bossPhaseTwo)
-        obj.put("permanentDamageBuff", state.permanentDamageBuff)
-        obj.put("nextNodeDcReduction", state.nextNodeDcReduction)
-        obj.put("freeActionsRemaining", state.freeActionsRemaining)
-        obj.put("freeActionsMax", state.freeActionsMax)
-        obj.put("memoryBullets", JSONArray(state.memoryBullets))
-        obj.put("lastNarrative", state.lastNarrative)
-        obj.put("phase", state.phase.name)
-        obj.put("turnsTaken", state.turnsTaken)
-        obj.put("critsRolled", state.critsRolled)
-        return obj.toString()
+        val o = JSONObject()
+        o.put("saveVersion", 2)
+        o.put("roleId", state.roleId)
+        o.put("currentNodeId", state.currentNodeId)
+        o.put("visitedNodeIds", JSONArray(state.visitedNodeIds))
+        o.put("hp", state.hp)
+        o.put("maxHp", state.maxHp)
+        o.put("focus", state.focus)
+        o.put("maxFocus", state.maxFocus)
+        o.put("gold", state.gold)
+        o.put("level", state.level)
+        o.put("xp", state.xp)
+        o.put("pendingLevelUps", JSONArray(state.pendingLevelUps))
+        o.put("specializationId", state.specializationId ?: JSONObject.NULL)
+        o.put("bonusStats", JSONObject().apply { state.bonusStats.forEach { (k, v) -> put(k.code, v) } })
+        o.put("passiveUpgraded", state.passiveUpgraded)
+        o.put("skillCooldowns", JSONObject().apply { state.skillCooldowns.forEach { (k, v) -> put(k, v) } })
+        o.put("ultimateUsedThisFight", state.ultimateUsedThisFight)
+        o.put("inventory", JSONArray(state.inventory))
+        o.put("relics", JSONArray(state.relics))
+        o.put("companions", JSONArray().apply {
+            state.companions.forEach {
+                put(JSONObject().apply {
+                    put("id", it.id)
+                    put("loyalty", it.loyalty)
+                    put("cd", it.assistCooldownLeft)
+                })
+            }
+        })
+        o.put("formerCompanions", JSONObject().apply { state.formerCompanions.forEach { (k, v) -> put(k, v) } })
+        o.put("worldFlags", JSONArray(state.worldFlags.toList()))
+        o.put("factionScores", JSONObject().apply { state.factionScores.forEach { (k, v) -> put(k, v) } })
+        o.put("playerStatuses", statusesToJson(state.playerStatuses))
+        o.put("enemyName", state.enemyName ?: JSONObject.NULL)
+        o.put("enemyHp", state.enemyHp)
+        o.put("enemyMaxHp", state.enemyMaxHp)
+        o.put("enemyStatuses", statusesToJson(state.enemyStatuses))
+        o.put("enemyTurnCount", state.enemyTurnCount)
+        o.put("isFirstCombatAction", state.isFirstCombatAction)
+        o.put("bossPhaseTwo", state.bossPhaseTwo)
+        o.put("permanentDamageBuff", state.permanentDamageBuff)
+        o.put("nextNodeDcReduction", state.nextNodeDcReduction)
+        o.put("enemiesDefeated", state.enemiesDefeated)
+        o.put("freeActionsRemaining", state.freeActionsRemaining)
+        o.put("freeActionsMax", state.freeActionsMax)
+        o.put("dailySeed", state.dailySeed ?: JSONObject.NULL)
+        o.put("memoryBullets", JSONArray(state.memoryBullets))
+        o.put("lastNarrative", state.lastNarrative)
+        o.put("phase", state.phase.name)
+        o.put("turnsTaken", state.turnsTaken)
+        o.put("critsRolled", state.critsRolled)
+        o.put("score", state.score)
+        return o.toString()
     }
 
     fun fromJson(json: String): GameState? {
         return try {
-            val obj = JSONObject(json)
-            val visited = jsonArrayToList(obj.optJSONArray("visitedNodeIds"))
-            val inv = jsonArrayToList(obj.optJSONArray("inventory"))
-            val memories = jsonArrayToList(obj.optJSONArray("memoryBullets"))
-            val enemyName = if (obj.isNull("enemyName")) null else obj.optString("enemyName").takeIf { it.isNotBlank() }
+            val o = JSONObject(json)
+            val saveVer = o.optInt("saveVersion", 1)
+            val roleId = if (saveVer >= 2) {
+                o.optString("roleId", "pejuang")
+            } else {
+                o.optString("characterClass", "pejuang").lowercase()
+            }
+            val rawNodeId = o.optString("currentNodeId", "ch1_n1_gerbang")
+            val migratedNodeId = if (saveVer < 2) migrateV1NodeId(rawNodeId) else rawNodeId
+
+            val bonusStats = mutableMapOf<StatType, Int>()
+            o.optJSONObject("bonusStats")?.let { bs ->
+                val keys = bs.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    StatType.fromCode(k)?.let { bonusStats[it] = bs.optInt(k, 0) }
+                }
+            }
+            val cooldowns = mutableMapOf<String, Int>()
+            o.optJSONObject("skillCooldowns")?.let { sc ->
+                val keys = sc.keys()
+                while (keys.hasNext()) { val k = keys.next(); cooldowns[k] = sc.optInt(k, 0) }
+            }
+            val former = mutableMapOf<String, String>()
+            o.optJSONObject("formerCompanions")?.let { fc ->
+                val keys = fc.keys()
+                while (keys.hasNext()) { val k = keys.next(); former[k] = fc.optString(k, "friendly") }
+            }
+            val factions = mutableMapOf<String, Int>()
+            o.optJSONObject("factionScores")?.let { fs ->
+                val keys = fs.keys()
+                while (keys.hasNext()) { val k = keys.next(); factions[k] = fs.optInt(k, 0) }
+            }
+            val comps = mutableListOf<ActiveCompanion>()
+            o.optJSONArray("companions")?.let { ca ->
+                for (i in 0 until ca.length()) {
+                    val co = ca.optJSONObject(i) ?: continue
+                    comps.add(ActiveCompanion(co.getString("id"), co.optInt("loyalty", 2), co.optInt("cd", 0)))
+                }
+            }
+            val pendingLevels = mutableListOf<Int>()
+            o.optJSONArray("pendingLevelUps")?.let { pa ->
+                for (i in 0 until pa.length()) pendingLevels.add(pa.getInt(i))
+            }
 
             GameState(
-                characterClass = CharacterClass.fromId(obj.optString("characterClass")),
-                currentNodeId = obj.getString("currentNodeId"),
-                visitedNodeIds = visited,
-                hp = obj.getInt("hp"),
-                maxHp = obj.getInt("maxHp"),
-                focus = obj.getInt("focus"),
-                maxFocus = obj.optInt("maxFocus", 3),
-                gold = obj.getInt("gold"),
-                inventory = inv,
-                playerStatuses = jsonToStatuses(obj.optJSONArray("playerStatuses")),
-                enemyName = enemyName,
-                enemyHp = obj.optInt("enemyHp", 0),
-                enemyMaxHp = obj.optInt("enemyMaxHp", 0),
-                enemyStatuses = jsonToStatuses(obj.optJSONArray("enemyStatuses")),
-                enemyTurnCount = obj.optInt("enemyTurnCount", 0),
-                isFirstCombatAction = obj.optBoolean("isFirstCombatAction", true),
-                bossPhaseTwo = obj.optBoolean("bossPhaseTwo", false),
-                permanentDamageBuff = obj.optInt("permanentDamageBuff", 0),
-                nextNodeDcReduction = obj.optInt("nextNodeDcReduction", 0),
-                freeActionsRemaining = obj.optInt("freeActionsRemaining", 5),
-                freeActionsMax = obj.optInt("freeActionsMax", 5),
-                memoryBullets = memories,
-                lastNarrative = obj.optString("lastNarrative", ""),
+                saveVersion = 2,
+                roleId = roleId,
+                currentNodeId = migratedNodeId,
+                visitedNodeIds = jsonArrayToList(o.optJSONArray("visitedNodeIds")).map { if (saveVer < 2) migrateV1NodeId(it) else it },
+                hp = o.optInt("hp", 16),
+                maxHp = o.optInt("maxHp", 16),
+                focus = o.optInt("focus", 3),
+                maxFocus = o.optInt("maxFocus", 3),
+                gold = o.optInt("gold", 10),
+                level = o.optInt("level", 1),
+                xp = o.optInt("xp", 0),
+                pendingLevelUps = pendingLevels,
+                specializationId = if (o.isNull("specializationId")) null else o.optString("specializationId").takeIf { it.isNotBlank() },
+                bonusStats = bonusStats,
+                passiveUpgraded = o.optBoolean("passiveUpgraded", false),
+                skillCooldowns = cooldowns,
+                ultimateUsedThisFight = o.optBoolean("ultimateUsedThisFight", false),
+                inventory = jsonArrayToList(o.optJSONArray("inventory")),
+                relics = jsonArrayToList(o.optJSONArray("relics")),
+                companions = comps,
+                formerCompanions = former,
+                worldFlags = jsonArrayToList(o.optJSONArray("worldFlags")).toSet(),
+                factionScores = factions,
+                playerStatuses = jsonToStatuses(o.optJSONArray("playerStatuses")),
+                enemyName = if (o.isNull("enemyName")) null else o.optString("enemyName").takeIf { it.isNotBlank() },
+                enemyHp = o.optInt("enemyHp", 0),
+                enemyMaxHp = o.optInt("enemyMaxHp", 0),
+                enemyStatuses = jsonToStatuses(o.optJSONArray("enemyStatuses")),
+                enemyTurnCount = o.optInt("enemyTurnCount", 0),
+                isFirstCombatAction = o.optBoolean("isFirstCombatAction", true),
+                bossPhaseTwo = o.optBoolean("bossPhaseTwo", false),
+                permanentDamageBuff = o.optInt("permanentDamageBuff", 0),
+                nextNodeDcReduction = o.optInt("nextNodeDcReduction", 0),
+                enemiesDefeated = o.optInt("enemiesDefeated", 0),
+                freeActionsRemaining = o.optInt("freeActionsRemaining", 5),
+                freeActionsMax = o.optInt("freeActionsMax", 5),
+                dailySeed = if (o.isNull("dailySeed")) null else o.optString("dailySeed").takeIf { it.isNotBlank() },
+                memoryBullets = jsonArrayToList(o.optJSONArray("memoryBullets")),
+                lastNarrative = o.optString("lastNarrative", ""),
                 lastOutcome = null,
-                phase = GamePhase.valueOf(obj.optString("phase", GamePhase.ACTIVE.name)),
-                turnsTaken = obj.optInt("turnsTaken", 0),
-                critsRolled = obj.optInt("critsRolled", 0)
+                phase = GamePhase.entries.firstOrNull { it.name == o.optString("phase") } ?: GamePhase.ACTIVE,
+                turnsTaken = o.optInt("turnsTaken", 0),
+                critsRolled = o.optInt("critsRolled", 0),
+                score = o.optInt("score", 0)
             )
         } catch (_: Exception) {
             null
         }
     }
 
+    private fun migrateV1NodeId(oldId: String): String = when (oldId) {
+        "node_1_gerbang" -> "ch1_n1_gerbang"
+        "node_2a_bandit" -> "ch1_n2a_bandit"
+        "node_2b_jembatan" -> "ch1_n2b_jembatan"
+        "node_3_kemah" -> "ch1_n3_kemah"
+        "node_4a_makam" -> "ch1_n4a_makam"
+        "node_4b_sumur" -> "ch1_n4b_sumur"
+        "node_5_altar" -> "ch1_n5_altar"
+        "node_6_bos" -> "ch4_boss_bara"
+        else -> oldId
+    }
+
     fun saveGame(context: Context, state: GameState) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_GAME_STATE, toJson(state))
-            .apply()
+            .edit().putString(KEY_GAME_STATE, toJson(state)).apply()
     }
 
     fun loadGame(context: Context): GameState? {
@@ -104,13 +199,11 @@ object RunPersistence {
 
     fun clearGame(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .remove(KEY_GAME_STATE)
-            .apply()
+            .edit().remove(KEY_GAME_STATE).apply()
     }
 
     fun saveSettings(context: Context, settings: AiSettings) {
-        val obj = JSONObject().apply {
+        val o = JSONObject().apply {
             put("mode", settings.mode.id)
             put("geminiApiKey", settings.geminiApiKey)
             put("geminiModel", settings.geminiModel)
@@ -118,62 +211,140 @@ object RunPersistence {
             put("proxyBearerToken", settings.proxyBearerToken)
             put("useAiNarrator", settings.useAiNarrator)
             put("freeActionQuota", settings.freeActionQuota)
-            put("muted", settings.muted)
+            put("mutedSfx", settings.mutedSfx)
+            put("mutedBgm", settings.mutedBgm)
+            put("sfxVolume", settings.sfxVolume.toDouble())
+            put("bgmVolume", settings.bgmVolume.toDouble())
+            put("qaUnlockAllRoles", settings.qaUnlockAllRoles)
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_AI_SETTINGS, obj.toString())
-            .apply()
+            .edit().putString(KEY_AI_SETTINGS, o.toString()).apply()
     }
 
     fun loadSettings(context: Context): AiSettings {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_AI_SETTINGS, null) ?: return AiSettings()
         return try {
-            val obj = JSONObject(raw)
+            val o = JSONObject(raw)
+            val legacyMuted = o.optBoolean("muted", false)
             AiSettings(
-                mode = AiMode.fromId(obj.optString("mode", AiMode.OFFLINE.id)),
-                geminiApiKey = obj.optString("geminiApiKey", ""),
-                geminiModel = obj.optString("geminiModel", "gemini-2.5-flash").ifBlank { "gemini-2.5-flash" },
-                proxyUrl = obj.optString("proxyUrl", ""),
-                proxyBearerToken = obj.optString("proxyBearerToken", ""),
-                useAiNarrator = obj.optBoolean("useAiNarrator", false),
-                freeActionQuota = obj.optInt("freeActionQuota", 5).coerceIn(1, 20),
-                muted = obj.optBoolean("muted", false)
+                mode = AiMode.fromId(o.optString("mode", AiMode.OFFLINE.id)),
+                geminiApiKey = o.optString("geminiApiKey", ""),
+                geminiModel = o.optString("geminiModel", "gemini-2.5-flash").ifBlank { "gemini-2.5-flash" },
+                proxyUrl = o.optString("proxyUrl", ""),
+                proxyBearerToken = o.optString("proxyBearerToken", ""),
+                useAiNarrator = o.optBoolean("useAiNarrator", false),
+                freeActionQuota = o.optInt("freeActionQuota", 5).coerceIn(1, 20),
+                mutedSfx = o.optBoolean("mutedSfx", legacyMuted),
+                mutedBgm = o.optBoolean("mutedBgm", false),
+                sfxVolume = o.optDouble("sfxVolume", 0.85).toFloat().coerceIn(0f, 1f),
+                bgmVolume = o.optDouble("bgmVolume", 0.55).toFloat().coerceIn(0f, 1f),
+                qaUnlockAllRoles = o.optBoolean("qaUnlockAllRoles", false)
             )
         } catch (_: Exception) {
             AiSettings()
         }
     }
 
-    private fun statusesToJson(list: List<StatusEffect>): JSONArray {
-        val arr = JSONArray()
-        for (s in list) {
-            arr.put(JSONObject().apply {
-                put("type", s.type.name)
-                put("turns", s.turnsRemaining)
-            })
+    fun galleryToJson(g: GalleryProgress): String {
+        val o = JSONObject()
+        o.put("unlockedEndings", JSONArray(g.unlockedEndings.toList()))
+        o.put("roleWins", JSONObject().apply { g.roleWins.forEach { (k, v) -> put(k, v) } })
+        o.put("discoveredRelics", JSONArray(g.discoveredRelics.toList()))
+        o.put("discoveredItems", JSONArray(g.discoveredItems.toList()))
+        o.put("unlockedCompanionEpilogues", JSONArray(g.unlockedCompanionEpilogues.toList()))
+        o.put("totalCrits", g.totalCrits)
+        o.put("totalEnemiesDefeated", g.totalEnemiesDefeated)
+        o.put("quietChapter2Clear", g.quietChapter2Clear)
+        o.put("dailyBestDate", g.dailyBestDate)
+        o.put("dailyBestScore", g.dailyBestScore)
+        o.put("history", JSONArray().apply {
+            g.history.take(20).forEach { h ->
+                put(JSONObject().apply {
+                    put("ts", h.timestampMs)
+                    put("roleId", h.roleId)
+                    put("endingId", h.endingId)
+                    put("endingTitle", h.endingTitle)
+                    put("level", h.level)
+                    put("score", h.score)
+                    put("isVictory", h.isVictory)
+                    put("isDaily", h.isDaily)
+                })
+            }
+        })
+        return o.toString()
+    }
+
+    fun galleryFromJson(raw: String): GalleryProgress {
+        return try {
+            val o = JSONObject(raw)
+            val wins = mutableMapOf<String, Int>()
+            o.optJSONObject("roleWins")?.let { rw ->
+                val keys = rw.keys()
+                while (keys.hasNext()) { val k = keys.next(); wins[k] = rw.optInt(k, 0) }
+            }
+            val hist = mutableListOf<RunHistoryEntry>()
+            o.optJSONArray("history")?.let { ha ->
+                for (i in 0 until ha.length()) {
+                    val h = ha.optJSONObject(i) ?: continue
+                    hist.add(
+                        RunHistoryEntry(
+                            timestampMs = h.optLong("ts", 0L),
+                            roleId = h.optString("roleId", "pejuang"),
+                            endingId = h.optString("endingId", ""),
+                            endingTitle = h.optString("endingTitle", ""),
+                            level = h.optInt("level", 1),
+                            score = h.optInt("score", 0),
+                            isVictory = h.optBoolean("isVictory", false),
+                            isDaily = h.optBoolean("isDaily", false)
+                        )
+                    )
+                }
+            }
+            GalleryProgress(
+                unlockedEndings = jsonArrayToList(o.optJSONArray("unlockedEndings")).toSet(),
+                roleWins = wins,
+                discoveredRelics = jsonArrayToList(o.optJSONArray("discoveredRelics")).toSet(),
+                discoveredItems = jsonArrayToList(o.optJSONArray("discoveredItems")).toSet(),
+                unlockedCompanionEpilogues = jsonArrayToList(o.optJSONArray("unlockedCompanionEpilogues")).toSet(),
+                totalCrits = o.optInt("totalCrits", 0),
+                totalEnemiesDefeated = o.optInt("totalEnemiesDefeated", 0),
+                quietChapter2Clear = o.optBoolean("quietChapter2Clear", false),
+                dailyBestDate = o.optString("dailyBestDate", ""),
+                dailyBestScore = o.optInt("dailyBestScore", 0),
+                history = hist
+            )
+        } catch (_: Exception) {
+            GalleryProgress()
         }
-        return arr
+    }
+
+    fun loadGallery(context: Context): GalleryProgress {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_GALLERY, null) ?: return GalleryProgress()
+        return galleryFromJson(raw)
+    }
+
+    fun saveGallery(context: Context, gallery: GalleryProgress) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_GALLERY, galleryToJson(gallery)).apply()
+    }
+
+    private fun statusesToJson(list: List<StatusEffect>): JSONArray = JSONArray().apply {
+        list.forEach { put(JSONObject().apply { put("type", it.type.name); put("turns", it.turnsRemaining) }) }
     }
 
     private fun jsonToStatuses(arr: JSONArray?): List<StatusEffect> {
         if (arr == null) return emptyList()
-        val list = mutableListOf<StatusEffect>()
-        for (i in 0 until arr.length()) {
-            val obj = arr.optJSONObject(i) ?: continue
-            val type = StatusType.fromCode(obj.optString("type")) ?: continue
-            list.add(StatusEffect(type, obj.optInt("turns", 1)))
+        return (0 until arr.length()).mapNotNull {
+            val o = arr.optJSONObject(it) ?: return@mapNotNull null
+            val t = StatusType.fromCode(o.optString("type")) ?: return@mapNotNull null
+            StatusEffect(t, o.optInt("turns", 1))
         }
-        return list
     }
 
     private fun jsonArrayToList(arr: JSONArray?): List<String> {
         if (arr == null) return emptyList()
-        val list = mutableListOf<String>()
-        for (i in 0 until arr.length()) {
-            list.add(arr.optString(i))
-        }
-        return list
+        return (0 until arr.length()).map { arr.optString(it) }
     }
 }

@@ -1,0 +1,221 @@
+{
+  "chapter": 2,
+  "title": "Bab 2 — Rawa Kabut",
+  "bgmTrack": "bgm_rawa_kabut",
+  "nodes": [
+    {
+      "id": "ch2_n1_dermaga",
+      "chapter": 2,
+      "stepIndex": 1,
+      "title": "Dermaga Kabut",
+      "type": "EVENT",
+      "artworkRes": "node_dermaga_kabut",
+      "introText": "Papan kayu lapuk menjorok ke air hitam pekat. Bau belerang dan akar busuk bercampur suara dayung di kejauhan.",
+      "actions": [
+        {
+          "id": "ch2_suku_rawa",
+          "label": "Ikuti lentera hijau menuju Suku Pengembara Rawa",
+          "stat": "WBW",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch2_n2a_suku", "xpGain": 25, "factionDeltas": { "faksi_rawa": 2 }, "grantItemId": "penawar_kabut", "narrativeText": "Pendayung rawa ramah memberi Penawar Kabut (+25 XP, +2 Rawa)." },
+          "onFail": { "nextNodeId": "ch2_n2a_suku", "xpGain": 15, "addPlayerStatus": "RACUN", "narrativeText": "Uap air hitam menyengat paru-paru (status Racun)." }
+        },
+        {
+          "id": "ch2_pos_pemburu",
+          "label": "Menyusup ke Pos Pemburu Hadiah di tepi barat",
+          "stat": "KLC",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch2_n2b_pos", "xpGain": 25, "goldDelta": 5, "addFlag": "bab2_diam_diam", "factionDeltas": { "faksi_dagang": 1 }, "narrativeText": "Kamu menguping kontrak berharga (+25 XP, +5g, jalur diam-diam)." },
+          "onFail": { "nextNodeId": "ch2_n2b_pos", "xpGain": 15, "damagePlayer": 2, "narrativeText": "Alarm tali berbunyi (-2 HP) saat kamu menerobos pos." }
+        },
+        {
+          "id": "ch2_rancang_rakit",
+          "label": "Perbaiki rakit tua dengan kayu kering",
+          "stat": "CRD",
+          "dc": 11,
+          "onSuccess": { "nextNodeId": "ch2_n2a_suku", "xpGain": 25, "grantRelicId": "relik_kompas_kabut", "narrativeText": "Di bawah dek rakit terselip Kompas Rawa Kabut (+25 XP)!" },
+          "onFail": { "nextNodeId": "ch2_n2a_suku", "xpGain": 15, "damagePlayer": 1, "narrativeText": "Rakit bocor sedikit, namun tetap mengantarmu menyeberang." }
+        }
+      ]
+    },
+    {
+      "id": "ch2_n2a_suku",
+      "chapter": 2,
+      "stepIndex": 2,
+      "title": "Suku Pengembara Rawa",
+      "type": "EVENT",
+      "artworkRes": "node_dermaga_kabut",
+      "introText": "Tenda akar berdiri di atas pulau kecil. Tetua rawa memintamu menengahi perselisihan soal mata air penawar.",
+      "nextNodeId": "ch2_n3_monster",
+      "actions": [
+        {
+          "id": "ch2_bantu_suku",
+          "label": "Bantu suku menjaga mata air penawar",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch2_n3_monster", "xpGain": 45, "grantRelicId": "relik_botol_hijau", "factionDeltas": { "faksi_rawa": 2, "skor_cahaya": 1 }, "addFlag": "bantu_suku_rawa", "narrativeText": "Tetua menghadiahkan Akar Penawar Abadi (+45 XP, +2 Rawa)." },
+          "onFail": { "nextNodeId": "ch2_n3_monster", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Air meluap membasahi kakimu (-2 HP) sebelum monster mendekat." }
+        },
+        {
+          "id": "ch2_yakinkan_damai",
+          "label": "Pidato persatuan di hadapan para pendayung",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch2_n3_monster", "xpGain": 45, "healPlayer": 5, "addPlayerStatus": "TERLINDUNGI", "factionDeltas": { "faksi_rawa": 1, "skor_cahaya": 1 }, "narrativeText": "Mereka memberkatimu sebelum masuk sarang Monster Rawa (+45 XP, +5 HP)." },
+          "onFail": { "nextNodeId": "ch2_n3_monster", "xpGain": 20, "addPlayerStatus": "LEMAH", "narrativeText": "Mereka masih ragu pada orang luar (Lemah)." }
+        },
+        {
+          "id": "ch2_buka_peta_rawa",
+          "label": "Tukar informasi jalur dengan 4 Emas",
+          "goldCost": 4,
+          "onSuccess": { "nextNodeId": "ch2_n3_monster", "xpGain": 35, "dcReductionNext": 1, "narrativeText": "Peta rawa menunjukkan titik lemah monster berikutnya (+35 XP, -1 DC)." }
+        }
+      ]
+    },
+    {
+      "id": "ch2_n2b_pos",
+      "chapter": 2,
+      "stepIndex": 2,
+      "title": "Pos Pemburu Hadiah",
+      "type": "EVENT",
+      "artworkRes": "node_kemah_pengembara",
+      "introText": "Papan buronan penuh wajah buronan kabut. Kapten pos menawarkan bayaran besar bagi pemburu monster rawa.",
+      "nextNodeId": "ch2_n3_monster",
+      "actions": [
+        {
+          "id": "ch2_terima_kontrak",
+          "label": "Terima kontrak Dewan Dagang (+8g uang muka)",
+          "stat": "WBW",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch2_n3_monster", "xpGain": 40, "goldDelta": 8, "factionDeltas": { "faksi_dagang": 2 }, "addFlag": "bab2_kontrak_dagang", "narrativeText": "Koin emas gemerincing di tanganmu (+40 XP, +8g, +2 Dagang)." },
+          "onFail": { "nextNodeId": "ch2_n3_monster", "xpGain": 25, "goldDelta": 3, "narrativeText": "Hanya uang jalan kecil yang cair (+3g)." }
+        },
+        {
+          "id": "ch2_curi_kunci",
+          "label": "Sabet peti penawar tanpa ketahuan",
+          "stat": "KLC",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch2_n3_monster", "xpGain": 50, "grantItemId": "penawar_kabut", "addFlag": "bab2_diam_diam", "narrativeText": "Tanganmu licin bagai kabut! Penawar Kabut berhasil diambil (+50 XP)." },
+          "onFail": { "nextNodeId": "ch2_n3_monster", "xpGain": 20, "damagePlayer": 3, "narrativeText": "Penjaga menangkap bayanganmu dan melempar tombak (-3 HP)." }
+        },
+        {
+          "id": "ch2_sabotase_pos",
+          "label": "Bakar catatan buronan agar suku aman",
+          "stat": "CRD",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch2_n3_monster", "xpGain": 45, "factionDeltas": { "faksi_rawa": 2 }, "addFlag": "bantu_suku_rawa", "narrativeText": "Api melahap kertas kontrak sebelum alarm berbunyi (+45 XP, +2 Rawa)." },
+          "onFail": { "nextNodeId": "ch2_n3_monster", "xpGain": 20, "damagePlayer": 2, "addPlayerStatus": "TERBAKAR", "narrativeText": "Percikan menyambar jubahmu (-2 HP, Terbakar)." }
+        }
+      ]
+    },
+    {
+      "id": "ch2_n3_monster",
+      "chapter": 2,
+      "stepIndex": 3,
+      "title": "Penghisap Kabut (Mini-Bos)",
+      "type": "COMBAT",
+      "artworkRes": "node_monster_rawa",
+      "introText": "Air mendidih! Makhluk bertanduk lumut bangkit dengan taring meneteskan racun hijau berpendar.",
+      "enemyName": "Penghisap Kabut",
+      "enemyMaxHp": 22,
+      "enemyBaseDamage": 5,
+      "xpReward": 75,
+      "nextNodeId": "ch2_n4_kemah",
+      "enemyIntents": [
+        { "title": "Semburan Racun Rawa", "damage": 5, "isHeavy": true, "statusToApply": "RACUN" },
+        { "title": "Belitan Akar Kelam", "damage": 4, "isHeavy": false, "statusToApply": "LUMPUH" },
+        { "title": "Auman Kabut Pekat", "damage": 5, "isHeavy": true, "statusToApply": "BUTA" }
+      ],
+      "actions": [
+        {
+          "id": "ch2_serang_tanduk",
+          "label": "Hantam pangkal tanduk berlumutnya",
+          "stat": "TNG",
+          "dc": 13,
+          "onSuccess": { "damageEnemy": 7, "addEnemyStatus": "RETAK", "narrativeText": "Tanduknya retak keras (Retak)!" },
+          "onFail": { "damagePlayer": 4, "addPlayerStatus": "RACUN", "narrativeText": "Cakarnya membalas membawa racun (Racun)!" }
+        },
+        {
+          "id": "ch2_bakar_kabut",
+          "label": "Sulut gas rawa di sekeliling tubuhnya",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "TERBAKAR", "narrativeText": "Gas meledak menjadi api biru (Terbakar)!" },
+          "onFail": { "damagePlayer": 4, "narrativeText": "Kabut terlalu lembap, monster langsung menerjang." }
+        },
+        {
+          "id": "ch2_hindar_racun",
+          "label": "Menghindar lincah & tebas insang samping",
+          "stat": "KLC",
+          "dc": 13,
+          "onSuccess": { "damageEnemy": 6, "addEnemyStatus": "LEMAH", "narrativeText": "Monster kehilangan keseimbangan (Lemah)." },
+          "onFail": { "damagePlayer": 3, "narrativeText": "Ujung ekornya menyapu tubuhmu." }
+        }
+      ]
+    },
+    {
+      "id": "ch2_n4_kemah",
+      "chapter": 2,
+      "stepIndex": 4,
+      "title": "Kemah Rawa Kabut",
+      "type": "CAMP",
+      "artworkRes": "node_kemah_pengembara",
+      "introText": "Tenda di atas panggung kayu menghangat di tengah kabut. Sari si Tabib Kabut dan Gatra si Pemburu Hadiah saling bertatapan tajam.",
+      "campCompanions": ["sari", "gatra"],
+      "nextNodeId": "ch2_n5_kuil",
+      "actions": [
+        {
+          "id": "ch2_rekrut_sari",
+          "label": "Rekrut Sari (Tabib Kabut, +7 HP & bersihkan Racun)",
+          "onSuccess": { "healPlayer": 7, "focusDelta": 1, "xpGain": 30, "recruitCompanionId": "sari", "factionDeltas": { "faksi_rawa": 1 }, "nextNodeId": "ch2_n5_kuil", "narrativeText": "Sari meramu daun hangat. \"Racun takkan menghentikan kita.\"" }
+        },
+        {
+          "id": "ch2_rekrut_gatra",
+          "label": "Rekrut Gatra (Pemburu Hadiah, +5g & Racun musuh)",
+          "onSuccess": { "healPlayer": 4, "goldDelta": 5, "xpGain": 30, "recruitCompanionId": "gatra", "factionDeltas": { "faksi_dagang": 1 }, "nextNodeId": "ch2_n5_kuil", "narrativeText": "Gatra menyeringai. \"Selama koin mengalir, belatiku tajam.\"" }
+        },
+        {
+          "id": "ch2_istirahat_rawa",
+          "label": "Istirahat penuh (+8 HP, +1 Fokus) & periksa tas",
+          "onSuccess": { "healPlayer": 8, "focusDelta": 1, "xpGain": 25, "nextNodeId": "ch2_n5_kuil", "narrativeText": "Tidur hangat mengembalikan kekuatanmu menjelang Kuil Air Hitam." }
+        }
+      ]
+    },
+    {
+      "id": "ch2_n5_kuil",
+      "chapter": 2,
+      "stepIndex": 5,
+      "title": "Kuil Air Hitam & Gerbang Besi",
+      "type": "EVENT",
+      "artworkRes": "node_roh_sumur",
+      "introText": "Kolam cermin gelap memantulkan masa depanmu sebelum jembatan menuju Benteng Besi Retak.",
+      "nextNodeId": "ch3_n1_gerbang",
+      "actions": [
+        {
+          "id": "ch2_minum_kuil",
+          "label": "Jalani ujian keteguhan air hitam",
+          "stat": "WBW",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n1_gerbang", "xpGain": 55, "healPlayer": 6, "factionDeltas": { "skor_roh": 2 }, "addFlag": "lulus_kuil_air", "narrativeText": "Bisikan gelap tak mampu mengguncangmu (+55 XP, +6 HP, +2 Roh). Bab 3 menanti!" },
+          "onFail": { "nextNodeId": "ch3_n1_gerbang", "xpGain": 30, "damagePlayer": 3, "addPlayerStatus": "RACUN", "narrativeText": "Racun purba menyusup (-3 HP, Racun) saat kamu menyeberang ke Benteng Besi Retak." }
+        },
+        {
+          "id": "ch2_baca_prasasti",
+          "label": "Salin sandi kuno di dinding kuil",
+          "stat": "CRD",
+          "dc": 13,
+          "onSuccess": { "nextNodeId": "ch3_n1_gerbang", "xpGain": 55, "goldDelta": 9, "grantItemId": "eliksir_murni", "addFlag": "tahu_rahasia_mahkota", "narrativeText": "Sandi mengungkap lokasi retakan Benteng (+55 XP, +9g, Eliksir Murni)!" },
+          "onFail": { "nextNodeId": "ch3_n1_gerbang", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Lumut licin membuatmu jatuh (-2 HP)." }
+        },
+        {
+          "id": "ch2_lintas_jembatan_besi",
+          "label": "Melangkah cepat melewati jembatan ke Benteng",
+          "stat": "KLC",
+          "dc": 12,
+          "onSuccess": { "nextNodeId": "ch3_n1_gerbang", "xpGain": 45, "focusDelta": 1, "addFlag": "bab2_diam_diam", "narrativeText": "Kamu tiba di Benteng Besi Retak tanpa terdeteksi (+45 XP, +1 Fokus)." },
+          "onFail": { "nextNodeId": "ch3_n1_gerbang", "xpGain": 25, "damagePlayer": 2, "narrativeText": "Angin dingin menusuk saat gerbang besi terlihat di kejauhan." }
+        }
+      ]
+    }
+  ]
+}

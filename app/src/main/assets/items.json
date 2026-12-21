@@ -1,0 +1,211 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "perban_kasar",
+      "name": "Perban Kasar",
+      "type": "CONSUMABLE",
+      "price": 5,
+      "description": "Pakai: Pulihkan +4 HP dan hapus status Lemah."
+    },
+    {
+      "id": "ramuan_penyembuh",
+      "name": "Ramuan Penyembuh",
+      "type": "CONSUMABLE",
+      "price": 8,
+      "description": "Pakai: Pulihkan +7 HP seketika."
+    },
+    {
+      "id": "penawar_kabut",
+      "name": "Penawar Kabut",
+      "type": "CONSUMABLE",
+      "price": 6,
+      "description": "Pakai: Hapus Racun & pulihkan +4 HP."
+    },
+    {
+      "id": "bubuk_asap",
+      "name": "Bubuk Asap",
+      "type": "CONSUMABLE",
+      "price": 6,
+      "description": "Pakai: Lawan terkena Buta (2 giliran) & kamu +1 Fokus."
+    },
+    {
+      "id": "bom_bara",
+      "name": "Bom Bara",
+      "type": "CONSUMABLE",
+      "price": 9,
+      "description": "Pakai: Ledakan 5 damage (maks 4 ke Bos) + Terbakar."
+    },
+    {
+      "id": "eliksir_murni",
+      "name": "Eliksir Murni",
+      "type": "CONSUMABLE",
+      "price": 14,
+      "description": "Hasil Tempa: Pulihkan +11 HP, +1 Fokus, dan hapus Racun/Lemah."
+    },
+    {
+      "id": "botol_racun_rawa",
+      "name": "Botol Racun Rawa",
+      "type": "CONSUMABLE",
+      "price": 10,
+      "description": "Hasil Tempa: 3 damage + status Racun (3 giliran)."
+    },
+    {
+      "id": "belati_bara",
+      "name": "Belati Bara",
+      "type": "PASSIVE",
+      "price": 16,
+      "description": "Hasil Tempa Pasif: +1 KLC, +2 damage serangan, & picu Retak.",
+      "statBonus": "KLC",
+      "bonusValue": 1
+    },
+    {
+      "id": "jimat_besi",
+      "name": "Jimat Besi",
+      "type": "PASSIVE",
+      "price": 10,
+      "description": "Pasif: +1 WBW & kurangi 1 damage saat gagal.",
+      "statBonus": "WBW",
+      "bonusValue": 1
+    },
+    {
+      "id": "lentera_kuno",
+      "name": "Lentera Kuno",
+      "type": "PASSIVE",
+      "price": 10,
+      "description": "Pasif: +1 CRD untuk jebakan, rune, dan siasat.",
+      "statBonus": "CRD",
+      "bonusValue": 1
+    },
+    {
+      "id": "belati_tajam",
+      "name": "Belati Tajam",
+      "type": "PASSIVE",
+      "price": 10,
+      "description": "Pasif: +1 KLC & +1 damage saat serangan berhasil.",
+      "statBonus": "KLC",
+      "bonusValue": 1
+    }
+  ],
+  "relics": [
+    {
+      "id": "relik_lencana_abu",
+      "name": "Lencana Penjaga Abu",
+      "description": "Relik: +2 HP Maks & +1 mitigasi saat HP di bawah 50%.",
+      "maxHpBonus": 2
+    },
+    {
+      "id": "relik_taring_rimba",
+      "name": "Taring Bandit Rimba",
+      "description": "Relik: +1 damage pada serangan pertama setiap pertarungan.",
+      "damageBonus": 1
+    },
+    {
+      "id": "relik_kompas_kabut",
+      "name": "Kompas Rawa Kabut",
+      "description": "Relik: +1 bonus KLC pada cek jebakan & jalur rahasia.",
+      "statBonus": "KLC",
+      "bonusValue": 1
+    },
+    {
+      "id": "relik_mata_sumur",
+      "name": "Cermin Roh Sumur",
+      "description": "Relik: +1 bonus WBW & tambah +1 skor Roh saat negosiasi.",
+      "statBonus": "WBW",
+      "bonusValue": 1
+    },
+    {
+      "id": "relik_hati_bara",
+      "name": "Batu Hati Bara",
+      "description": "Relik: +1 damage serangan & tahan 1 damage Terbakar.",
+      "damageBonus": 1
+    },
+    {
+      "id": "relik_botol_hijau",
+      "name": "Akar Penawar Abadi",
+      "description": "Relik: Kurangi 1 damage Racun & +1 heal dari item obat.",
+      "healBonus": 1
+    },
+    {
+      "id": "relik_segel_ordo",
+      "name": "Segel Ordo Perisai",
+      "description": "Relik: +1 TNG & mulai tarung bos dengan Terlindungi.",
+      "statBonus": "TNG",
+      "bonusValue": 1
+    },
+    {
+      "id": "relik_koin_dagang",
+      "name": "Koin Dewan Dagang",
+      "description": "Relik: +3 Emas ekstra setiap node pertarungan selesai.",
+      "goldBonus": 3
+    },
+    {
+      "id": "relik_pelat_retak",
+      "name": "Pelat Baja Retak",
+      "description": "Relik: +1 damage ke musuh berstatus Retak.",
+      "damageBonus": 1
+    },
+    {
+      "id": "relik_pecahan_mahkota",
+      "name": "Pecahan Mahkota Fajar",
+      "description": "Relik Rahasia: +1 semua stat & membuka jalur Ending Rahasia.",
+      "allStatBonus": 1
+    }
+  ],
+  "recipes": [
+    {
+      "id": "resep_eliksir",
+      "name": "Eliksir Murni",
+      "ingredientA": "perban_kasar",
+      "ingredientB": "ramuan_penyembuh",
+      "goldCost": 3,
+      "resultItemId": "eliksir_murni",
+      "desc": "Perban Kasar + Ramuan + 3g → Eliksir Murni"
+    },
+    {
+      "id": "resep_belati_bara",
+      "name": "Belati Bara",
+      "ingredientA": "belati_tajam",
+      "ingredientB": "bom_bara",
+      "goldCost": 5,
+      "resultItemId": "belati_bara",
+      "desc": "Belati Tajam + Bom Bara + 5g → Belati Bara"
+    },
+    {
+      "id": "resep_racun_rawa",
+      "name": "Botol Racun Rawa",
+      "ingredientA": "bubuk_asap",
+      "ingredientB": "penawar_kabut",
+      "goldCost": 3,
+      "resultItemId": "botol_racun_rawa",
+      "desc": "Bubuk Asap + Penawar + 3g → Botol Racun Rawa"
+    },
+    {
+      "id": "resep_bom_bara",
+      "name": "Bom Bara",
+      "ingredientA": "bubuk_asap",
+      "ingredientB": "perban_kasar",
+      "goldCost": 5,
+      "resultItemId": "bom_bara",
+      "desc": "Bubuk Asap + Perban + 5g → Bom Bara"
+    },
+    {
+      "id": "resep_ramuan_darurat",
+      "name": "Ramuan Penyembuh",
+      "ingredientA": "perban_kasar",
+      "ingredientB": "penawar_kabut",
+      "goldCost": 2,
+      "resultItemId": "ramuan_penyembuh",
+      "desc": "Perban Kasar + Penawar + 2g → Ramuan Penyembuh"
+    },
+    {
+      "id": "resep_jimat_pelindung",
+      "name": "Jimat Besi",
+      "ingredientA": "perban_kasar",
+      "ingredientB": "lentera_kuno",
+      "goldCost": 6,
+      "resultItemId": "jimat_besi",
+      "desc": "Perban Kasar + Lentera Kuno + 6g → Jimat Besi"
+    }
+  ]
+}

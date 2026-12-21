@@ -15,7 +15,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="serif"
-            android:text="@string/title_settings"
+            android:text="Pengaturan AI, Audio &amp; BGM"
             android:textColor="@color/gold_bright"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -23,120 +23,37 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Mesin Kotlin lokal selalu menjadi wasit tunggal."
+            android:layout_marginTop="2dp"
+            android:text="RuleEngine lokal selalu menjadi wasit tunggal."
             android:textColor="@color/text_muted_sand"
-            android:textSize="12sp" />
+            android:textSize="11.5sp" />
 
         <RadioGroup
             android:id="@+id/rgAiMode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="10dp">
 
-            <RadioButton
-                android:id="@+id/rbOffline"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/gold_antique"
-                android:text="Lokal Offline (0 token • Default)"
-                android:textColor="@color/text_parchment" />
-
-            <RadioButton
-                android:id="@+id/rbGemini"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/gold_antique"
-                android:text="BYOK Gemini API"
-                android:textColor="@color/text_parchment" />
-
-            <RadioButton
-                android:id="@+id/rbProxy"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/gold_antique"
-                android:text="Custom Proxy HTTPS"
-                android:textColor="@color/text_parchment" />
+            <RadioButton android:id="@+id/rbOffline" android:layout_width="match_parent" android:layout_height="wrap_content" android:buttonTint="@color/gold_antique" android:text="Lokal Offline (0 token • Default)" android:textColor="@color/text_parchment" />
+            <RadioButton android:id="@+id/rbGemini" android:layout_width="match_parent" android:layout_height="wrap_content" android:buttonTint="@color/gold_antique" android:text="BYOK Gemini API" android:textColor="@color/text_parchment" />
+            <RadioButton android:id="@+id/rbProxy" android:layout_width="match_parent" android:layout_height="wrap_content" android:buttonTint="@color/gold_antique" android:text="Custom Proxy HTTPS" android:textColor="@color/text_parchment" />
         </RadioGroup>
 
-        <LinearLayout
-            android:id="@+id/llGeminiFields"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:boxBackgroundColor="@color/surface_input"
-                app:boxStrokeColor="@color/gold_antique"
-                app:endIconMode="password_toggle">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etGeminiKey"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="API Key Gemini (disimpan lokal)"
-                    android:inputType="textPassword"
-                    android:textColor="@color/text_parchment" />
+        <LinearLayout android:id="@+id/llGeminiFields" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" app:boxBackgroundColor="@color/surface_input" app:boxStrokeColor="@color/gold_antique" app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etGeminiKey" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="API Key Gemini" android:inputType="textPassword" android:textColor="@color/text_parchment" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:boxBackgroundColor="@color/surface_input"
-                app:boxStrokeColor="@color/gold_antique">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etGeminiModel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Model (default: gemini-2.5-flash)"
-                    android:textColor="@color/text_parchment" />
+            <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" app:boxBackgroundColor="@color/surface_input" app:boxStrokeColor="@color/gold_antique">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etGeminiModel" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Model (gemini-2.5-flash)" android:textColor="@color/text_parchment" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/llProxyFields"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:boxBackgroundColor="@color/surface_input"
-                app:boxStrokeColor="@color/gold_antique">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etProxyUrl"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="URL Proxy HTTPS (https://...)"
-                    android:inputType="textUri"
-                    android:textColor="@color/text_parchment" />
+        <LinearLayout android:id="@+id/llProxyFields" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" app:boxBackgroundColor="@color/surface_input" app:boxStrokeColor="@color/gold_antique">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etProxyUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="URL Proxy HTTPS" android:inputType="textUri" android:textColor="@color/text_parchment" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:boxBackgroundColor="@color/surface_input"
-                app:boxStrokeColor="@color/gold_antique"
-                app:endIconMode="password_toggle">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etProxyToken"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Bearer Token (opsional)"
-                    android:inputType="textPassword"
-                    android:textColor="@color/text_parchment" />
+            <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" app:boxBackgroundColor="@color/surface_input" app:boxStrokeColor="@color/gold_antique" app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etProxyToken" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Bearer Token (opsional)" android:inputType="textPassword" android:textColor="@color/text_parchment" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -144,75 +61,51 @@
             android:id="@+id/swAiNarrator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="AI Narator Singkat (Lapis 2, maks ~120 token)"
-            android:textColor="@color/text_parchment"
-            android:textSize="13sp" />
+            android:layout_marginTop="8dp"
+            android:text="AI Narator Singkat (Lapis 2)"
+            android:textColor="@color/text_parchment" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/swMuteAudio"
+            android:id="@+id/swQaUnlockAll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Bisukan Efek Suara (SFX)"
-            android:textColor="@color/text_parchment"
-            android:textSize="13sp" />
+            android:text="Mode Uji: Buka Semua Role"
+            android:textColor="@color/accent_amber" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:boxBackgroundColor="@color/surface_input"
-            app:boxStrokeColor="@color/gold_antique">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Volume Musik (BGM)" android:textColor="@color/text_parchment" android:textSize="12sp" />
+        <SeekBar android:id="@+id/sbBgmVolume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swMuteBgm" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bisukan Musik (BGM)" android:textColor="@color/text_parchment" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etFreeQuota"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Kuota Aksi Bebas per Run (1–20)"
-                android:inputType="number"
-                android:textColor="@color/text_parchment" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Volume Efek Suara (SFX)" android:textColor="@color/text_parchment" android:textSize="12sp" />
+        <SeekBar android:id="@+id/sbSfxVolume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swMuteAudio" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bisukan Efek Suara (SFX)" android:textColor="@color/text_parchment" />
+
+        <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:boxBackgroundColor="@color/surface_input" app:boxStrokeColor="@color/gold_antique">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etFreeQuota" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Kuota Aksi Bebas (1–20)" android:inputType="number" android:textColor="@color/text_parchment" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
-            android:id="@+id/tvTestResult"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="serif"
+            android:text="Status 8 Track BGM"
             android:textColor="@color/gold_bright"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <LinearLayout
+            android:id="@+id/llBgmStatusList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTestConnection"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="46dp"
-                android:layout_weight="1"
-                android:text="Tes Koneksi"
-                android:textAllCaps="false"
-                android:textColor="@color/gold_bright"
-                app:cornerRadius="10dp"
-                app:strokeColor="@color/gold_antique" />
+        <TextView android:id="@+id/tvTestResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/gold_bright" android:textSize="12sp" android:visibility="gone" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSaveSettings"
-                android:layout_width="0dp"
-                android:layout_height="46dp"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:text="Simpan"
-                android:textAllCaps="false"
-                android:textColor="@color/bg_obsidian"
-                android:textStyle="bold"
-                app:backgroundTint="@color/gold_antique"
-                app:cornerRadius="10dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnTestConnection" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="Tes Koneksi" android:textAllCaps="false" android:textColor="@color/gold_bright" app:cornerRadius="10dp" app:strokeColor="@color/gold_antique" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveSettings" android:layout_width="0dp" android:layout_height="44dp" android:layout_marginStart="10dp" android:layout_weight="1" android:text="Simpan" android:textAllCaps="false" android:textColor="@color/bg_obsidian" android:textStyle="bold" app:backgroundTint="@color/gold_antique" app:cornerRadius="10dp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
